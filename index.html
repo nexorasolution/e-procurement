@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>e-GP Bid Preparation System — NPC Papua New Guinea</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --png-red:#C8102E; --png-gold:#F5B800; --png-black:#0A0A0A;
+  --navy:#0D2340; --navy-mid:#163354; --navy-light:#1E4475;
+  --blue:#2563A8; --blue-pale:#EBF3FC; --blue-mid:#BEDAF5;
+  --teal:#0C6E72; --teal-pale:#E0F5F5;
+  --amber:#A86200; --amber-pale:#FEF3DC;
+  --red:#A32D2D; --red-pale:#FCEBEB;
+  --green:#0A6642; --green-pale:#E3F5EE;
+  --surface:#F4F3EF; --card:#FFFFFF;
+  --text:#0D1B2A; --muted:#5A6A7E; --faint:#9AAFBF;
+  --border:rgba(13,35,64,0.12); --border-mid:rgba(13,35,64,0.25);
+  --border-strong:rgba(13,35,64,0.45);
+  --gold-accent:#C8A800;
+  --r:10px; --r-lg:16px; --r-xl:22px;
+  --sh:0 1px 4px rgba(10,20,40,0.07),0 4px 20px rgba(10,20,40,0.04);
+  --sh-lg:0 6px 30px rgba(10,20,40,0.12);
+  --transition:0.18s ease;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:'Space Grotesk',sans-serif;
+  background:var(--surface);
+  color:var(--text);
+  font-size:15px;
+  line-height:1.65;
+  min-height:100vh;
+}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:var(--navy);
+  border-bottom:3px solid var(--png-gold);
+  position:sticky;top:0;z-index:200;
+}
+.topbar-inner{
+  max-width:1400px;margin:0 auto;padding:0 1.5rem;
+  height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-badge{
+  width:38px;height:38px;border-radius:50%;
+  background:var(--png-gold);color:var(--navy);
+  font-weight:700;font-size:12px;letter-spacing:-0.5px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.brand-name{font-size:13px;font-weight:700;color:#fff;letter-spacing:0.04em;text-transform:uppercase;line-height:1.2}
+.brand-sub{font-size:10px;color:rgba(255,255,255,0.5);font-weight:400;letter-spacing:0.03em}
+.topbar-pills{display:flex;gap:6px;align-items:center}
+.topbar-pill{
+  font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
+  padding:3px 10px;border-radius:20px;
+}
+.pill-ref{background:rgba(245,184,0,0.15);color:var(--png-gold);border:1px solid rgba(245,184,0,0.35)}
+.pill-deadline{background:rgba(200,16,46,0.15);color:#FF6B7A;border:1px solid rgba(200,16,46,0.3)}
+
+/* ── SHELL ── */
+.shell{max-width:1400px;margin:0 auto;padding:1.5rem;display:grid;grid-template-columns:220px 1fr;gap:1.5rem;align-items:start}
+
+/* ── SIDEBAR ── */
+.sidebar{position:sticky;top:78px;display:flex;flex-direction:column;gap:2px}
+.sb-group{font-size:9px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--faint);padding:10px 10px 3px}
+.sb-btn{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 10px;border-radius:var(--r);
+  border:none;background:none;cursor:pointer;
+  font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;
+  color:var(--muted);text-align:left;width:100%;transition:var(--transition);
+  position:relative;
+}
+.sb-btn:hover{background:var(--card);color:var(--text)}
+.sb-btn.active{background:var(--navy);color:#fff}
+.sb-icon{width:20px;height:20px;border-radius:5px;background:rgba(0,0,0,0.06);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.sb-btn.active .sb-icon{background:rgba(255,255,255,0.15)}
+.sb-count{margin-left:auto;font-size:9px;font-weight:700;background:var(--png-gold);color:var(--navy);border-radius:10px;padding:1px 6px}
+.sb-btn.active .sb-count{background:rgba(245,184,0,0.25);color:var(--png-gold)}
+.sb-progress{
+  margin-top:1rem;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:1rem;
+}
+.sb-prog-label{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.sb-prog-num{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:500;color:var(--navy);line-height:1}
+.sb-prog-sub{font-size:10px;color:var(--faint);margin-top:2px}
+.sb-prog-bar{height:5px;background:var(--border);border-radius:10px;overflow:hidden;margin-top:10px}
+.sb-prog-fill{height:100%;background:var(--navy);border-radius:10px;transition:width 0.5s ease}
+
+/* ── MAIN ── */
+.main{display:flex;flex-direction:column;gap:1.25rem}
+.page{display:none;flex-direction:column;gap:1.25rem;animation:fadeUp 0.2s ease}
+.page.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.5rem;box-shadow:var(--sh)}
+.card-sm{padding:1rem 1.25rem}
+.card-hd{display:flex;align-items:center;gap:10px;margin-bottom:1.1rem}
+.card-hd-icon{width:30px;height:30px;border-radius:8px;background:var(--blue-pale);color:var(--blue);font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-hd-title{font-size:14px;font-weight:700;color:var(--text)}
+.card-hd-sub{font-size:11px;color:var(--muted);font-weight:400;margin-top:1px}
+
+/* ── HERO ── */
+.hero{
+  background:var(--navy);border-radius:var(--r-xl);padding:2rem;
+  color:#fff;position:relative;overflow:hidden;border:none;
+}
+.hero-ring1{position:absolute;top:-40px;right:-40px;width:220px;height:220px;border-radius:50%;border:50px solid rgba(245,184,0,0.06)}
+.hero-ring2{position:absolute;bottom:-30px;right:100px;width:140px;height:140px;border-radius:50%;border:30px solid rgba(255,255,255,0.04)}
+.hero-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--png-gold);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:6px;position:relative}
+.hero-title{font-family:'Playfair Display',serif;font-size:24px;line-height:1.2;position:relative;margin-bottom:5px}
+.hero-body{font-size:12px;opacity:0.65;max-width:620px;line-height:1.6;position:relative}
+.hero-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:1.25rem;position:relative}
+.hero-pill{
+  font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;
+  background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.85);
+  border:1px solid rgba(255,255,255,0.15);
+}
+.hero-pill.gold{background:rgba(245,184,0,0.2);color:var(--png-gold);border-color:rgba(245,184,0,0.4)}
+.hero-pill.red{background:rgba(200,16,46,0.2);color:#FF8A99;border-color:rgba(200,16,46,0.35)}
+
+/* ── COUNTDOWN ── */
+.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cd-cell{background:var(--navy);border-radius:var(--r);padding:14px 10px;text-align:center}
+.cd-num{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:500;color:var(--png-gold);line-height:1;display:block}
+.cd-lbl{font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.45);margin-top:3px;display:block;font-weight:700}
+
+/* ── STAT GRID ── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--surface);border-radius:var(--r);padding:14px;text-align:center;border:1px solid var(--border)}
+.stat-num{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:500;color:var(--navy);line-height:1;display:block}
+.stat-lbl{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--faint);font-weight:700;margin-top:3px;display:block}
+
+/* ── ALERTS ── */
+.alert{display:flex;gap:10px;padding:11px 14px;border-radius:var(--r);font-size:12px;line-height:1.55;border:1px solid}
+.alert-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+.a-danger{background:var(--red-pale);color:var(--red);border-color:rgba(163,45,45,0.22)}
+.a-warning{background:var(--amber-pale);color:var(--amber);border-color:rgba(168,98,0,0.22)}
+.a-success{background:var(--green-pale);color:var(--green);border-color:rgba(10,102,66,0.22)}
+.a-info{background:var(--blue-pale);color:var(--blue);border-color:rgba(37,99,168,0.22)}
+.a-teal{background:var(--teal-pale);color:var(--teal);border-color:rgba(12,110,114,0.22)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:2px;background:var(--surface);border-radius:var(--r);padding:3px;margin-bottom:1.1rem;flex-wrap:wrap}
+.tab{flex:1;min-width:80px;padding:6px 10px;border:none;background:none;border-radius:8px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;transition:var(--transition);font-family:'Space Grotesk',sans-serif;letter-spacing:0.02em;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--card);color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* ── TIMELINE ── */
+.tl{display:flex;flex-direction:column;gap:0}
+.tl-row{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);align-items:start}
+.tl-row:last-child{border-bottom:none}
+.tl-date{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);font-weight:500;padding-top:3px;line-height:1.4}
+.tl-title{font-size:13px;font-weight:700;margin-bottom:2px}
+.tl-desc{font-size:11px;color:var(--muted);line-height:1.45}
+.tl-badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;margin-top:4px;letter-spacing:0.04em}
+.tb-deadline{background:var(--red-pale);color:var(--red)}
+.tb-event{background:var(--blue-pale);color:var(--blue)}
+.tb-critical{background:var(--amber-pale);color:var(--amber)}
+.tb-done{background:var(--green-pale);color:var(--green)}
+
+/* ── LOTS ── */
+.lots-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lot{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:1.1rem;cursor:pointer;transition:var(--transition)}
+.lot:hover{border-color:rgba(37,99,168,0.4);box-shadow:var(--sh-lg);transform:translateY(-1px)}
+.lot.sel{border-color:var(--navy);border-width:2px}
+.lot-hd{display:flex;align-items:flex-start;gap:9px;margin-bottom:8px}
+.lot-n{width:32px;height:32px;border-radius:8px;background:var(--blue-pale);color:var(--blue);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lot.sel .lot-n{background:var(--navy);color:#fff}
+.lot-name{font-size:13px;font-weight:700;line-height:1.3}
+.lot-scope{font-size:11px;color:var(--muted);line-height:1.45;margin-bottom:8px}
+.lot-tags{display:flex;flex-wrap:wrap;gap:4px}
+.lot-tag{font-size:9px;font-weight:700;background:var(--blue-pale);color:var(--blue);padding:2px 7px;border-radius:20px;letter-spacing:0.03em}
+.lot-cb{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:11px;color:var(--muted);font-weight:600}
+.lot-cb input{accent-color:var(--navy);width:14px;height:14px;cursor:pointer}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{background:var(--surface);padding:9px 11px;text-align:left;font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+.tbl td{padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--surface)}
+.tbl-code{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:var(--navy);background:var(--blue-pale);padding:2px 6px;border-radius:4px}
+
+/* ── COMPLIANCE MATRIX ── */
+.comp-row{display:grid;grid-template-columns:60px 1fr 80px 80px 80px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.comp-row:last-child{border-bottom:none}
+.comp-hdr{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--faint);padding:6px 0 4px}
+.comp-code{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:var(--navy)}
+.comp-desc{color:var(--text);line-height:1.4}
+.comp-sel{font-size:11px;border:1px solid var(--border-mid);border-radius:5px;padding:3px 6px;background:var(--card);font-family:'Space Grotesk',sans-serif;color:var(--text);cursor:pointer;width:100%}
+.comp-sel:focus{outline:none;border-color:var(--blue)}
+.comp-status{font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;text-align:center;white-space:nowrap}
+.cs-full{background:var(--green-pale);color:var(--green)}
+.cs-part{background:var(--amber-pale);color:var(--amber)}
+.cs-no{background:var(--red-pale);color:var(--red)}
+.cs-na{background:var(--surface);color:var(--faint)}
+
+/* ── WEIGHT BAR ── */
+.w-bar{display:flex;align-items:center;gap:7px}
+.w-track{flex:1;height:5px;background:var(--border);border-radius:10px;overflow:hidden}
+.w-fill{height:100%;border-radius:10px;background:var(--navy)}
+.w-pct{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--navy);min-width:30px;text-align:right;font-weight:500}
+
+/* ── CHECKLIST ── */
+.cl-item{
+  display:flex;align-items:flex-start;gap:9px;
+  padding:9px 11px;border-radius:var(--r);border:1px solid var(--border);
+  background:var(--card);transition:var(--transition);cursor:pointer;
+}
+.cl-item:hover{border-color:rgba(37,99,168,0.35)}
+.cl-item.done{background:var(--green-pale);border-color:rgba(10,102,66,0.22)}
+.cl-item.na{opacity:0.4;cursor:default}
+.cl-box{width:17px;height:17px;border-radius:5px;border:2px solid var(--border-mid);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:var(--transition)}
+.cl-item.done .cl-box{background:var(--green);border-color:var(--green)}
+.cl-tick{display:none;color:#fff;font-size:10px;font-weight:700}
+.cl-item.done .cl-tick{display:block}
+.cl-name{font-size:12px;font-weight:700;color:var(--text)}
+.cl-item.done .cl-name{color:var(--green)}
+.cl-desc{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.4}
+.cl-tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;flex-shrink:0;margin-left:auto;letter-spacing:0.04em}
+.ct-m{background:var(--red-pale);color:var(--red)}
+.ct-s{background:var(--blue-pale);color:var(--blue)}
+.ct-r{background:var(--amber-pale);color:var(--amber)}
+.cl-list{display:flex;flex-direction:column;gap:5px}
+
+/* ── PROGRESS ── */
+.prog-wrap{margin-bottom:1rem}
+.prog-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.prog-lbl{font-size:12px;font-weight:700}
+.prog-val{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--blue)}
+.prog-track{height:7px;background:var(--border);border-radius:10px;overflow:hidden}
+.prog-fill{height:100%;background:var(--navy);border-radius:10px;transition:width 0.5s ease}
+
+/* ── ENVELOPE ── */
+.env-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.env-card{border-radius:var(--r-lg);padding:1.1rem;border:2px solid var(--border)}
+.env-tech{border-color:rgba(37,99,168,0.4);background:rgba(235,243,252,0.5)}
+.env-fin{border-color:rgba(168,98,0,0.35);background:rgba(254,243,220,0.5)}
+.env-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.env-ico{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.env-tit{font-size:13px;font-weight:700}
+.env-tech .env-tit{color:var(--blue)}
+.env-fin .env-tit{color:var(--amber)}
+.env-list{list-style:none;display:flex;flex-direction:column;gap:3px}
+.env-list li{font-size:11px;color:var(--muted);padding-left:12px;position:relative;line-height:1.4;padding:2px 0 2px 12px}
+.env-list li::before{content:'—';position:absolute;left:0;color:var(--border-strong)}
+
+/* ── PAYMENT ── */
+.pay-grid{display:grid;grid-template-columns:150px 1fr;gap:7px 14px;font-size:12px}
+.pay-lbl{color:var(--muted);font-weight:600;padding:4px 0}
+.pay-val{color:var(--text);padding:4px 0;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500}
+.pay-val.hi{color:var(--blue);font-weight:700;font-size:13px;font-family:'Space Grotesk',sans-serif}
+.pay-div{grid-column:1/-1;border-top:1px solid var(--border);margin:3px 0}
+
+/* ── CONTACT ── */
+.ct-row{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)}
+.ct-row:last-child{border-bottom:none}
+.ct-ico{width:26px;height:26px;border-radius:6px;background:var(--blue-pale);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:2px}
+.ct-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--faint)}
+.ct-val{font-size:12px;font-weight:600;color:var(--text)}
+.ct-val a{color:var(--blue);text-decoration:none}
+.ct-val a:hover{text-decoration:underline}
+
+/* ── FUNCTIONAL SPECS SECTION ── */
+.spec-group{margin-bottom:1.25rem}
+.spec-group-hd{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;
+  background:var(--navy);border-radius:var(--r);margin-bottom:6px;cursor:pointer;
+}
+.spec-code{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:var(--png-gold);min-width:28px}
+.spec-group-title{font-size:13px;font-weight:700;color:#fff;flex:1}
+.spec-chevron{color:rgba(255,255,255,0.5);font-size:12px;transition:var(--transition)}
+.spec-group.open .spec-chevron{transform:rotate(180deg)}
+.spec-body{display:none;padding:4px 0}
+.spec-group.open .spec-body{display:block}
+.spec-item{
+  display:grid;grid-template-columns:50px 1fr 90px 90px;
+  gap:8px;align-items:start;padding:7px 8px;
+  border-radius:7px;transition:var(--transition);font-size:11px;
+}
+.spec-item:hover{background:var(--surface)}
+.spec-ref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--navy);font-weight:500}
+.spec-text{color:var(--text);line-height:1.4}
+.spec-priority{font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;text-align:center}
+.sp-high{background:var(--red-pale);color:var(--red)}
+.sp-med{background:var(--amber-pale);color:var(--amber)}
+.sp-low{background:var(--blue-pale);color:var(--blue)}
+.spec-comply{font-size:10px;border:1px solid var(--border-mid);border-radius:5px;padding:2px 5px;background:var(--card);font-family:'Space Grotesk',sans-serif;cursor:pointer;width:100%}
+
+/* ── TECHNICAL REQ CARDS ── */
+.tech-req-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tech-req{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.1rem}
+.tech-req-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.tech-req-code{font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--navy);color:var(--png-gold);padding:2px 8px;border-radius:4px;font-weight:500}
+.tech-req-title{font-size:13px;font-weight:700}
+.tech-req-items{list-style:none;display:flex;flex-direction:column;gap:4px}
+.tech-req-items li{font-size:11px;color:var(--muted);padding-left:14px;position:relative;line-height:1.45}
+.tech-req-items li::before{content:'→';position:absolute;left:0;color:var(--blue);font-size:10px}
+
+/* ── LEGAL FRAMEWORK ── */
+.legal-card{background:var(--card);border-left:3px solid var(--navy);border-radius:0 var(--r) var(--r) 0;padding:12px 14px;margin-bottom:8px}
+.legal-act{font-size:13px;font-weight:700;margin-bottom:3px}
+.legal-desc{font-size:11px;color:var(--muted);line-height:1.45}
+.legal-link{font-size:10px;color:var(--blue);font-family:'JetBrains Mono',monospace}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:var(--r);font-size:12px;font-weight:700;cursor:pointer;transition:var(--transition);border:1.5px solid transparent;font-family:'Space Grotesk',sans-serif;letter-spacing:0.02em;text-decoration:none}
+.btn-navy{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn-navy:hover{background:var(--navy-light)}
+.btn-outline{background:transparent;color:var(--navy);border-color:var(--border-mid)}
+.btn-outline:hover{background:var(--blue-pale);border-color:var(--blue)}
+.btn-gold{background:var(--png-gold);color:var(--navy);border-color:var(--gold-accent)}
+.btn-gold:hover{background:#dba800}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ── MISC ── */
+.divider{border-top:1px solid var(--border);margin:1rem 0}
+.text-muted{color:var(--muted);font-size:11px;line-height:1.5}
+.mono{font-family:'JetBrains Mono',monospace}
+.gap-sm{display:flex;flex-direction:column;gap:6px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+
+/* ── SCORING DASHBOARD ── */
+.score-dashboard{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.score-item{background:var(--surface);border-radius:var(--r);padding:12px;border:1px solid var(--border)}
+.score-area{font-size:11px;font-weight:700;margin-bottom:6px;color:var(--text)}
+.score-bar-wrap{display:flex;align-items:center;gap:7px}
+.score-bar-track{flex:1;height:6px;background:var(--border);border-radius:10px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:10px}
+.score-bar-val{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;color:var(--navy);min-width:32px}
+
+/* ── LOT DIM (C1 fix) ── */
+.cl-item.lot-dim{opacity:0.3;pointer-events:none}
+/* ── READINESS (T3 fix) ── */
+.readiness-wrap{margin-top:10px}
+.readiness-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.readiness-num{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:500;color:#fff}
+.readiness-lbl{font-size:11px;font-weight:700;color:var(--png-gold)}
+.readiness-track{height:6px;background:rgba(255,255,255,0.15);border-radius:10px;overflow:hidden}
+.readiness-fill{height:100%;background:var(--png-gold);border-radius:10px;transition:width 0.6s ease}
+/* ── LIVE COVERAGE (T2 fix) ── */
+.coverage-bar-wrap{background:var(--surface);border-radius:var(--r);padding:10px 12px;margin-bottom:10px;border:1px solid var(--border)}
+.coverage-bar-track{height:5px;background:var(--border);border-radius:10px;overflow:hidden;margin:4px 0}
+.coverage-bar-fill{height:100%;background:var(--navy);border-radius:10px;transition:width 0.4s ease;width:0%}
+/* ── AUTO TAG (C2 fix) ── */
+.auto-tag{font-size:9px;color:var(--teal);font-weight:700;margin-left:6px}
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr;padding:1rem}
+  .sidebar{position:static;flex-direction:row;flex-wrap:wrap}
+  .lots-grid,.env-grid,.two-col,.tech-req-grid,.score-dashboard,.stat-grid{grid-template-columns:1fr}
+  .countdown{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-badge">NPC</div>
+      <div>
+        <div class="brand-name">National Procurement Commission — Papua New Guinea</div>
+        <div class="brand-sub">e-GP Bid Preparation & Compliance System</div>
+      </div>
+    </div>
+    <div class="topbar-pills">
+      <span class="topbar-pill pill-ref">NPC/2026-26</span>
+      <span class="topbar-pill pill-deadline">Due 15 Jun 2026</span>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+
+<!-- SIDEBAR -->
+<nav class="sidebar" aria-label="Navigation">
+  <div class="sb-group">Overview</div>
+  <button class="sb-btn active" onclick="nav('dashboard',this)"><span class="sb-icon">🏠</span>Dashboard</button>
+  <button class="sb-btn" onclick="nav('timeline',this)"><span class="sb-icon">📅</span>Key Dates<span class="sb-count">6</span></button>
+
+  <div class="sb-group">Bid Structure</div>
+  <button class="sb-btn" onclick="nav('lots',this)"><span class="sb-icon">📦</span>Four Lots</button>
+  <button class="sb-btn" onclick="nav('envelopes',this)"><span class="sb-icon">✉</span>Two Envelopes</button>
+  <button class="sb-btn" onclick="nav('criteria',this)"><span class="sb-icon">⚖</span>Eval Criteria</button>
+
+  <div class="sb-group">Technical Specs (RFI)</div>
+  <button class="sb-btn" onclick="nav('functional',this)"><span class="sb-icon">⚙</span>Functional S1–S11<span class="sb-count">11</span></button>
+  <button class="sb-btn" onclick="nav('technical',this)"><span class="sb-icon">🔒</span>Tech Req T1–T4<span class="sb-count">4</span></button>
+  <button class="sb-btn" onclick="nav('compliance',this)"><span class="sb-icon">📋</span>Compliance Matrix</button>
+
+  <div class="sb-group">Preparation</div>
+  <button class="sb-btn" onclick="nav('checklist',this)"><span class="sb-icon">✅</span>Submission Checklist</button>
+  <button class="sb-btn" onclick="nav('payment',this)"><span class="sb-icon">💳</span>Payment Details</button>
+  <button class="sb-btn" onclick="nav('legal',this)"><span class="sb-icon">⚖</span>Legal Framework</button>
+  <button class="sb-btn" onclick="nav('contact',this)"><span class="sb-icon">📍</span>Contact & Submit</button>
+
+  <div class="sb-progress">
+    <div class="sb-prog-label">Checklist Progress</div>
+    <div class="sb-prog-num" id="sb-pct">0%</div>
+    <div class="sb-prog-sub" id="sb-done">0 of 28 items done</div>
+    <div class="sb-prog-bar"><div class="sb-prog-fill" id="sb-fill" style="width:0%"></div></div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ══════════════════════════════════════
+     DASHBOARD
+══════════════════════════════════════ -->
+<div id="p-dashboard" class="page active">
+  <div class="hero card">
+    <div class="hero-ring1"></div><div class="hero-ring2"></div>
+    <div class="hero-eyebrow">Request for Proposal · NPC/2026-26 · Issued 15 May 2026</div>
+    <div class="hero-title">Electronic Government Procurement System</div>
+    <div class="hero-body">Supply, Installation and Support of an e-GP System covering e-Tendering, Contract Lifecycle Management, Government Marketplace & Catalogues, and Data Warehouse & Reporting for the Independent State of Papua New Guinea — funded by GoPNG as part of the PNG Digital Government Plan 2023–27.</div>
+    <div class="hero-pills">
+      <span class="hero-pill gold">4 Lots Available</span>
+      <span class="hero-pill gold">PGK 5,000 Doc Fee</span>
+      <span class="hero-pill red">Physical Submission Only</span>
+      <span class="hero-pill">180-Day Validity</span>
+      <span class="hero-pill">COTS / e-GP Platform</span>
+      <span class="hero-pill">National Procurement Act 2018</span>
+    </div>
+  </div>
+
+  <div class="card card-sm">
+    <div class="card-hd"><div class="card-hd-icon">⏳</div><div><div class="card-hd-title">Submission Deadline Countdown</div><div class="card-hd-sub">15 June 2026, 17:00 PNG local time (GMT+10)</div></div></div>
+    <div class="countdown">
+      <div class="cd-cell"><span class="cd-num" id="cd-d">--</span><span class="cd-lbl">Days</span></div>
+      <div class="cd-cell"><span class="cd-num" id="cd-h">--</span><span class="cd-lbl">Hours</span></div>
+      <div class="cd-cell"><span class="cd-num" id="cd-m">--</span><span class="cd-lbl">Minutes</span></div>
+      <div class="cd-cell"><span class="cd-num" id="cd-s">--</span><span class="cd-lbl">Seconds</span></div>
+    </div>
+    <div style="margin-top:8px;font-size:11px;color:var(--muted);text-align:center" id="local-deadline"></div>
+  </div>
+
+  <div class="hero card" style="padding:1.25rem">
+    <div class="hero-eyebrow">Composite Bid Readiness — Updates automatically</div>
+    <div style="display:flex;align-items:flex-end;gap:12px;position:relative;flex-wrap:wrap">
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:500;color:#fff;line-height:1" id="bid-readiness">0%</div>
+        <div style="font-size:11px;font-weight:700;color:var(--png-gold);margin-top:3px" id="readiness-label">Not Started</div>
+        <div style="height:5px;width:220px;background:rgba(255,255,255,0.15);border-radius:10px;overflow:hidden;margin-top:8px"><div id="readiness-bar" style="height:100%;background:var(--png-gold);border-radius:10px;transition:width 0.6s ease;width:0%"></div></div>
+        <div style="font-size:9px;color:rgba(255,255,255,0.4);margin-top:4px;position:relative">Checklist 40% + Coverage 35% + Tech Score 25%</div>
+      </div>
+      <button onclick="exportReport()" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:var(--r);font-size:12px;font-weight:700;cursor:pointer;background:var(--png-gold);color:var(--navy);border:1.5px solid var(--gold-accent);font-family:'Space Grotesk',sans-serif;position:relative">⬇ Export Status Report</button>
+    </div>
+    <div style="font-size:9px;color:rgba(255,255,255,0.3);margin-top:8px;position:relative" id="last-saved">Progress auto-saves to browser storage</div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat"><span class="stat-num">4</span><span class="stat-lbl">Lots</span></div>
+    <div class="stat"><span class="stat-num">11</span><span class="stat-lbl">Functional Areas</span></div>
+    <div class="stat"><span class="stat-num">4</span><span class="stat-lbl">Tech Req Domains</span></div>
+    <div class="stat"><span class="stat-num">180</span><span class="stat-lbl">Days Validity</span></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card card-sm">
+      <div class="card-hd"><div class="card-hd-icon">📋</div><div class="card-hd-title">RFP Context</div></div>
+      <div class="text-muted" style="margin-bottom:10px">This RFP directly follows the RFI/01/2024 issued October 2024, which surveyed COTS e-GP solutions. The RFP reflects NPC's market research and specifies four lots for competitive bidding.</div>
+      <div class="gap-sm">
+        <div class="alert a-info"><span class="alert-icon">ℹ</span><span>Two-envelope system with rated criteria per National Procurement Act 2018 (amended 2022).</span></div>
+        <div class="alert a-warning"><span class="alert-icon">⚠</span><span>No electronic bidding. Physical sealed envelope delivery required.</span></div>
+      </div>
+    </div>
+    <div class="card card-sm">
+      <div class="card-hd"><div class="card-hd-icon">🎯</div><div class="card-hd-title">NPC's 8 Core Objectives</div></div>
+      <div class="gap-sm">
+        <div style="font-size:11px;color:var(--text);line-height:1.5">
+          From RFI/01/2024 — objectives informing the RFP scope:<br><br>
+          <strong>1.</strong> Automation & Process Efficiency (18-step procurement)<br>
+          <strong>2.</strong> Transparency & Accountability<br>
+          <strong>3.</strong> Regulatory Compliance (NPA 2018, PFMA 1995)<br>
+          <strong>4.</strong> Supplier & Contract Management<br>
+          <strong>5.</strong> Data-Driven Insights & Real-time Reporting<br>
+          <strong>6.</strong> User-Centric Interface (mobile, low bandwidth)<br>
+          <strong>7.</strong> Effective Change Management & Support<br>
+          <strong>8.</strong> Integration with FMIS (TechnologyOne P2P)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert a-teal">
+    <span class="alert-icon">📅</span>
+    <span><strong>Bidder Presentation — 25 May 2026 at 11:00 AM PNG Time (Online).</strong> Register at <strong>emmanuel.mabi@npc.gov.pg</strong>. This is the only formal opportunity to raise clarifications before submission. Highly recommended for all bidders.</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TIMELINE
+══════════════════════════════════════ -->
+<div id="p-timeline" class="page">
+  <div class="card">
+    <div class="card-hd"><div class="card-hd-icon">📅</div><div><div class="card-hd-title">Key Dates & Milestones</div><div class="card-hd-sub">All times PNG local time (GMT+10)</div></div></div>
+    <div class="tl">
+      <div class="tl-row"><div class="tl-date">Oct 2024</div><div><div class="tl-title">RFI/01/2024 Issued</div><div class="tl-desc">NPC issued a Request for Information to survey available COTS e-GP systems globally. Responses closed 28 November 2024. RFI directly informed the RFP scope.</div><span class="tl-badge tb-done">Historical</span></div></div>
+      <div class="tl-row"><div class="tl-date">15 May 2026</div><div><div class="tl-title">RFP NPC/2026-26 Issued</div><div class="tl-desc">Request for Proposal officially issued. Bidding documents available after payment of PGK 5,000 document fee and written application.</div><span class="tl-badge tb-done">Issued</span></div></div>
+      <div class="tl-row"><div class="tl-date">25 May 2026<br><span class="mono" style="font-size:9px">11:00 AM PNG</span></div><div><div class="tl-title">Online Bidder Presentation</div><div class="tl-desc">Virtual briefing session. Register with emmanuel.mabi@npc.gov.pg. Clarifications may be raised at or before this event. NPC may issue addenda based on queries received.</div><span class="tl-badge tb-event">Registration Required</span></div></div>
+      <div class="tl-row"><div class="tl-date">Pre 15 Jun</div><div><div class="tl-title">Document Fee Payment + Application</div><div class="tl-desc">Pay PGK 5,000 to BSP Trust Account #7018100276 or EFTPOS at NPC reception. Submit written application by email or in person to receive bidding documents digitally.</div><span class="tl-badge tb-critical">Required Action</span></div></div>
+      <div class="tl-row"><div class="tl-date">15 Jun 2026<br><span class="mono" style="font-size:9px">17:00 PNG</span></div><div><div class="tl-title">SUBMISSION DEADLINE</div><div class="tl-desc">All sealed bids physically delivered to NPC, Twin Tower 1, Level 2, Sir John Guise Drive, Port Moresby. Late bids rejected without exception. Request delivery receipt.</div><span class="tl-badge tb-deadline">Hard Deadline</span></div></div>
+      <div class="tl-row"><div class="tl-date">16 Jun 2026<br><span class="mono" style="font-size:9px">11:00 AM PNG</span></div><div><div class="tl-title">1st Public Opening — Technical Part</div><div class="tl-desc">Outer "ORIGINAL BID" and inner "TECHNICAL PART" envelopes opened publicly. All Financial envelopes remain sealed and held in NPC safe custody. Public and bidder representatives may attend.</div><span class="tl-badge tb-event">Public Event</span></div></div>
+      <div class="tl-row"><div class="tl-date">TBD</div><div><div class="tl-title">Technical Evaluation Period</div><div class="tl-desc">NPC evaluation panel scores technical proposals against rated criteria. Minimum technical threshold applied. Only passing bidders proceed to financial evaluation.</div><span class="tl-badge tb-critical">Confidential</span></div></div>
+      <div class="tl-row"><div class="tl-date">TBD</div><div><div class="tl-title">2nd Public Opening — Financial Part</div><div class="tl-desc">Financial envelopes of technically qualified bidders opened publicly. Non-qualifying bidders' financial envelopes returned unopened.</div><span class="tl-badge tb-event">Qualified Bidders Only</span></div></div>
+    </div>
+  </div>
+  <div class="alert a-danger"><span class="alert-icon">⚠</span><span><strong>Electronic Bidding is NOT permitted under any circumstances.</strong> No email or online submission. Physical sealed envelopes to NPC offices only. Late bids will be rejected.</span></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     LOTS
+══════════════════════════════════════ -->
+<div id="p-lots" class="page">
+  <div class="card">
+    <div class="card-hd"><div class="card-hd-icon">📦</div><div><div class="card-hd-title">Four Lots — Select Lots You Are Bidding On</div><div class="card-hd-sub">Derived from the RFI scope — you may bid on one or multiple lots</div></div></div>
+    <div class="lots-grid">
+
+      <div class="lot" id="lot1">
+        <div class="lot-hd"><div class="lot-n" id="ln1">1</div><div><div class="lot-name">e-Tendering System</div></div></div>
+        <div class="lot-scope">Full electronic tendering platform covering procurement planning (S1), notice management (S2), e-quotations and e-bidding (S3), e-evaluation (S4), and dynamic negotiations/e-auctions (S5). Includes 18-step procurement automation aligned with the National Procurement Act 2018.</div>
+        <div class="lot-tags">
+          <span class="lot-tag">S1: Procurement Planning</span><span class="lot-tag">S2: Notices & Docs</span>
+          <span class="lot-tag">S3: e-Bidding</span><span class="lot-tag">S4: e-Evaluation</span><span class="lot-tag">S5: e-Auctions</span>
+        </div>
+        <div class="lot-cb"><input type="checkbox" id="cb1" onchange="onLotChange(1)"> <label for="cb1">Bidding on this lot</label></div>
+      </div>
+
+      <div class="lot" id="lot2">
+        <div class="lot-hd"><div class="lot-n" id="ln2">2</div><div><div class="lot-name">Contract Lifecycle Management</div></div></div>
+        <div class="lot-scope">End-to-end contract management (S6) from creation, e-signature (per Electronic Communications Act 2021), amendment, performance monitoring, and close-out. Integration with TechnologyOne P2P FMIS for automated purchase orders and payment scheduling.</div>
+        <div class="lot-tags">
+          <span class="lot-tag">S6: Contract Mgmt</span><span class="lot-tag">S7: Supplier Mgmt</span>
+          <span class="lot-tag">eSignature</span><span class="lot-tag">P2P Integration</span><span class="lot-tag">KPI Tracking</span>
+        </div>
+        <div class="lot-cb"><input type="checkbox" id="cb2" onchange="onLotChange(2)"> <label for="cb2">Bidding on this lot</label></div>
+      </div>
+
+      <div class="lot" id="lot3">
+        <div class="lot-hd"><div class="lot-n" id="ln3">3</div><div><div class="lot-name">Government Marketplace & Catalogues</div></div></div>
+        <div class="lot-scope">Online government marketplace (S11) with supplier catalogue management, punch-out to third-party marketplaces, UNSPSC/CPV commodity coding, price lists and framework agreements, vendor rating, and low-value procurement workflows integrating with FMIS purchase orders.</div>
+        <div class="lot-tags">
+          <span class="lot-tag">S11: Marketplace</span><span class="lot-tag">Catalogue Mgmt</span>
+          <span class="lot-tag">UNSPSC Coding</span><span class="lot-tag">Vendor Rating</span><span class="lot-tag">Punch-out</span>
+        </div>
+        <div class="lot-cb"><input type="checkbox" id="cb3" onchange="onLotChange(3)"> <label for="cb3">Bidding on this lot</label></div>
+      </div>
+
+      <div class="lot" id="lot4">
+        <div class="lot-hd"><div class="lot-n" id="ln4">4</div><div><div class="lot-name">Data Warehouse & Reporting System</div></div></div>
+        <div class="lot-scope">Central data warehouse aggregating procurement data across all lots, supporting customisable dashboards (S8), Open Contracting Data Standard (OCDS) publication, real-time KPI monitoring, GIS location tagging, user-defined query tools, and compliance reporting for oversight bodies.</div>
+        <div class="lot-tags">
+          <span class="lot-tag">S8: Reporting & BI</span><span class="lot-tag">S10: Data Standards</span>
+          <span class="lot-tag">OCDS</span><span class="lot-tag">GIS</span><span class="lot-tag">Real-time Analytics</span>
+        </div>
+        <div class="lot-cb"><input type="checkbox" id="cb4" onchange="onLotChange(4)"> <label for="cb4">Bidding on this lot</label></div>
+      </div>
+
+    </div>
+  </div>
+  <div class="alert a-info"><span class="alert-icon">ℹ</span><span>Bidding documents are digital-only and emailed after fee payment and written application. All four lots are individually evaluated. A single vendor may win one, some, or all lots.</span></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     ENVELOPES
+══════════════════════════════════════ -->
+<div id="p-envelopes" class="page">
+  <div class="card">
+    <div class="card-hd"><div class="card-hd-icon">✉</div><div><div class="card-hd-title">Two-Envelope Submission System</div><div class="card-hd-sub">Required under National Procurement Act 2018 for RFP with rated criteria</div></div></div>
+    <div style="background:var(--surface);border-radius:var(--r-lg);padding:1rem;margin-bottom:10px;border:1px solid var(--border)">
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px">📦 Outer Envelope — Label: <span class="mono" style="background:var(--blue-pale);color:var(--blue);padding:2px 8px;border-radius:4px;font-size:11px">"ORIGINAL BID"</span></div>
+      <div class="text-muted" style="margin-bottom:10px">Also mark: Bidder Name · RFP Ref NPC/2026-26 · Lot Number(s) · "DO NOT OPEN BEFORE 16 JUNE 2026 11:00 AM PNG TIME"</div>
+      <div class="env-grid">
+        <div class="env-card env-tech">
+          <div class="env-hd"><div class="env-ico" style="background:var(--blue-pale)">📄</div><div class="env-tit">TECHNICAL PART</div></div>
+          <ul class="env-list">
+            <li>Cover letter / transmittal letter (authorised signatory)</li>
+            <li>Bid-Securing Declaration — original, signed</li>
+            <li>Company registration & eligibility documents</li>
+            <li>Document fee payment receipt (PGK 5,000)</li>
+            <li>Technical proposal addressing all lot scope requirements</li>
+            <li>Functional compliance matrix (per S1–S11)</li>
+            <li>Technical architecture and system overview</li>
+            <li>Implementation methodology, project plan and Gantt</li>
+            <li>CVs — Project Manager, Solution Architect, Tech Lead, Training Lead, Support Manager</li>
+            <li>Minimum 3 reference projects with client contacts</li>
+            <li>Support & maintenance plan with proposed SLAs</li>
+            <li>Training plan and knowledge transfer strategy</li>
+            <li>Integration approach (TechnologyOne FMIS, etc.)</li>
+            <li>Cybersecurity credentials and approach</li>
+          </ul>
+        </div>
+        <div class="env-card env-fin">
+          <div class="env-hd"><div class="env-ico" style="background:var(--amber-pale)">💰</div><div class="env-tit">FINANCIAL PART</div></div>
+          <ul class="env-list">
+            <li>Priced Bill of Quantities (per lot)</li>
+            <li>Total supply, installation and commissioning price</li>
+            <li>Annual maintenance pricing — Years 1 through 5</li>
+            <li>Training cost breakdown (buyer, supplier, admin)</li>
+            <li>Software licence / SaaS subscription fees</li>
+            <li>Hosting and infrastructure costs</li>
+            <li>Integration and third-party costs</li>
+            <li>Optional items / additional modules priced separately</li>
+            <li>Payment schedule proposal</li>
+            <li>Currency declaration and tax inclusion/exclusion note</li>
+            <li>Bid validity confirmation — 180 days</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="alert a-danger"><span class="alert-icon">🚫</span><span><strong>Zero financial information in Technical Part.</strong> Any price, cost, or fee found in the Technical envelope may result in immediate disqualification. Seal envelopes separately before placing both inside the outer envelope.</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     EVAL CRITERIA
+══════════════════════════════════════ -->
+<div id="p-criteria" class="page">
+  <div class="card">
+    <div class="card-hd"><div class="card-hd-icon">⚖</div><div><div class="card-hd-title">Evaluation Criteria — Two-Stage Rated System</div><div class="card-hd-sub">Actual weights and minimum pass scores in bidding documents</div></div></div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'ct-tech')">Stage 1 — Technical</button>
+      <button class="tab" onclick="switchTab(this,'ct-fin')">Stage 2 — Financial</button>
+      <button class="tab" onclick="switchTab(this,'ct-pass')">Pass / Fail</button>
+      <button class="tab" onclick="switchTab(this,'ct-score')">Score Dashboard</button>
+    </div>
+
+    <div id="ct-tech" class="tab-pane active">
+      <table class="tbl">
+        <thead><tr><th>Criterion</th><th>What evaluators will assess</th><th>Indicative Weight</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Functional Requirements</strong></td><td>Degree of compliance with S1–S11 functional specs; completeness of compliance matrix; system demonstration evidence</td><td><div class="w-bar"><div class="w-track"><div class="w-fill" style="width:35%"></div></div><span class="w-pct">~35%</span></div></td></tr>
+          <tr><td><strong>Implementation Plan</strong></td><td>Methodology, phasing, Gantt, go-live timeline, risk management, change management approach for PNG context</td><td><div class="w-bar"><div class="w-track"><div class="w-fill" style="width:20%"></div></div><span class="w-pct">~20%</span></div></td></tr>
+          <tr><td><strong>Relevant Experience</strong></td><td>Prior e-GP implementations in government / developing countries / Pacific. Quality of reference projects and outcomes.</td><td><div class="w-bar"><div class="w-track"><div class="w-fill" style="width:20%"></div></div><span class="w-pct">~20%</span></div></td></tr>
+          <tr><td><strong>Team Qualifications</strong></td><td>CVs demonstrating relevant certifications, e-GP implementation experience, PNG/Pacific region expertise</td><td><div class="w-bar"><div class="w-track"><div class="w-fill" style="width:15%"></div></div><span class="w-pct">~15%</span></div></td></tr>
+          <tr><td><strong>Support & Maintenance</strong></td><td>Post-go-live support model, SLAs, helpdesk in PNG time zone, security monitoring, local capacity building</td><td><div class="w-bar"><div class="w-track"><div class="w-fill" style="width:10%"></div></div><span class="w-pct">~10%</span></div></td></tr>
+          <tr style="background:var(--surface)"><td style="font-weight:700;font-size:11px;color:var(--navy)">TOTAL</td><td style="font-size:11px;color:var(--muted)">All criteria weighted — score out of 100</td><td><div class="w-bar"><div class="w-track"><div class="w-fill" style="width:100%;background:var(--png-gold)"></div></div><span class="w-pct" style="color:var(--png-gold)">100%</span></div></td></tr>
+        </tbody>
+      </table>
+      <div class="alert a-warning" style="margin-top:10px"><span class="alert-icon">⚠</span><span>Indicative weights only. Actual weights and minimum pass scores are in the full bidding documents. Bidders below the minimum technical threshold will NOT have their Financial Part opened.</span></div>
+    </div>
+
+    <div id="ct-fin" class="tab-pane">
+      <table class="tbl">
+        <thead><tr><th>Component</th><th>Description</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Total Contract Price</strong></td><td>Complete supply, installation, configuration, customisation, and commissioning cost per lot</td><td class="text-muted">Inclusive of all applicable taxes</td></tr>
+          <tr><td><strong>Annual Maintenance</strong></td><td>Support and maintenance Year 1–5 post go-live with SLA detail</td><td class="text-muted">5-year total cost considered</td></tr>
+          <tr><td><strong>Training Costs</strong></td><td>Buyer training, supplier onboarding, administrator training, train-the-trainer</td><td class="text-muted">Broken down by type</td></tr>
+          <tr><td><strong>Licensing / SaaS</strong></td><td>Software licence fees, subscription costs, user-based or concurrent licensing models</td><td class="text-muted">Clarify perpetual vs subscription</td></tr>
+          <tr><td><strong>Hosting / Infrastructure</strong></td><td>Hosting costs — on-premise NPC data centre or cloud meeting PNG data sovereignty</td><td class="text-muted">T1(a) compliance required</td></tr>
+          <tr><td><strong>Optional Items</strong></td><td>Ancillary modules, integrations, event services (e-auctions), enhancements</td><td class="text-muted">Clearly labelled as optional</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="ct-pass" class="tab-pane">
+      <table class="tbl">
+        <thead><tr><th>Requirement</th><th>Condition for compliance</th><th>Type</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Bid-Securing Declaration</strong></td><td>Original signed BSD submitted — mandatory without exception</td><td><span class="comp-status cs-full">Pass/Fail</span></td></tr>
+          <tr><td><strong>Eligible Bidder</strong></td><td>Meets eligibility per National Procurement Act 2018 — no debarment, no conflict of interest</td><td><span class="comp-status cs-full">Pass/Fail</span></td></tr>
+          <tr><td><strong>Document Fee Paid</strong></td><td>PGK 5,000 non-refundable payment receipt included in Technical Part</td><td><span class="comp-status cs-full">Pass/Fail</span></td></tr>
+          <tr><td><strong>On-Time Submission</strong></td><td>Physical delivery by 17:00 PNG time 15 June 2026 — no exceptions</td><td><span class="comp-status cs-full">Pass/Fail</span></td></tr>
+          <tr><td><strong>Bid Validity 180 Days</strong></td><td>Bid must remain valid 180 days from submission deadline</td><td><span class="comp-status cs-full">Pass/Fail</span></td></tr>
+          <tr><td><strong>Correct Envelope Labelling</strong></td><td>Outer: "ORIGINAL BID" · Inner 1: "TECHNICAL PART" · Inner 2: "FINANCIAL PART"</td><td><span class="comp-status cs-part">Documentation</span></td></tr>
+          <tr><td><strong>No Financial Data in Technical Part</strong></td><td>Zero pricing information in Technical Part envelope</td><td><span class="comp-status cs-full">Pass/Fail</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="ct-score" class="tab-pane">
+      <div style="margin-bottom:10px" class="text-muted">Self-assessment of your technical proposal strength against key criteria. Adjust sliders to estimate your score.</div>
+      <div class="score-dashboard" id="score-dash">
+        <div class="score-item"><div class="score-area">Functional Compliance (35%) <span class="auto-tag" id="s1-auto-tag"></span></div><input type="range" min="0" max="100" value="70" oninput="updateScores()" data-weight="0.35" id="s1"><div class="score-bar-wrap" style="margin-top:6px"><div class="score-bar-track"><div class="score-bar-fill" style="background:var(--navy);width:70%" id="sf1"></div></div><span class="score-bar-val" id="sv1">70</span></div></div>
+        <div class="score-item"><div class="score-area">Implementation Plan (20%)</div><input type="range" min="0" max="100" value="70" oninput="updateScores()" data-weight="0.20" id="s2"><div class="score-bar-wrap" style="margin-top:6px"><div class="score-bar-track"><div class="score-bar-fill" style="background:var(--navy);width:70%" id="sf2"></div></div><span class="score-bar-val" id="sv2">70</span></div></div>
+        <div class="score-item"><div class="score-area">Relevant Experience (20%)</div><input type="range" min="0" max="100" value="70" oninput="updateScores()" data-weight="0.20" id="s3"><div class="score-bar-wrap" style="margin-top:6px"><div class="score-bar-track"><div class="score-bar-fill" style="background:var(--navy);width:70%" id="sf3"></div></div><span class="score-bar-val" id="sv3">70</span></div></div>
+        <div class="score-item"><div class="score-area">Team Qualifications (15%)</div><input type="range" min="0" max="100" value="70" oninput="updateScores()" data-weight="0.15" id="s4"><div class="score-bar-wrap" style="margin-top:6px"><div class="score-bar-track"><div class="score-bar-fill" style="background:var(--navy);width:70%" id="sf4"></div></div><span class="score-bar-val" id="sv4">70</span></div></div>
+        <div class="score-item"><div class="score-area">Support & Maintenance (10%)</div><input type="range" min="0" max="100" value="70" oninput="updateScores()" data-weight="0.10" id="s5"><div class="score-bar-wrap" style="margin-top:6px"><div class="score-bar-track"><div class="score-bar-fill" style="background:var(--navy);width:70%" id="sf5"></div></div><span class="score-bar-val" id="sv5">70</span></div></div>
+        <div class="score-item" style="background:var(--navy);border-color:var(--navy)">
+          <div class="score-area" style="color:#fff">Estimated Weighted Score</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:36px;color:var(--png-gold);font-weight:500;line-height:1;margin:8px 0" id="total-score">70.0</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.55);margin-top:2px" id="score-verdict">Likely to qualify — strengthen documentation</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     FUNCTIONAL SPECS S1–S11
+══════════════════════════════════════ -->
+<div id="p-functional" class="page">
+  <div class="card">
+    <div class="card-hd"><div class="card-hd-icon">⚙</div><div><div class="card-hd-title">Functional Requirements S1–S11 (from RFI/01/2024)</div><div class="card-hd-sub">Click each section to expand. Rate your compliance — scores auto-feed the estimator.</div></div></div>
+    <div class="coverage-bar-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:var(--muted)">
+        <span>Live Compliance Coverage</span>
+        <span id="live-coverage-lbl" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--navy)">Rated: 0/43</span>
+      </div>
+      <div class="coverage-bar-track"><div class="coverage-bar-fill" id="live-coverage-bar"></div></div>
+      <div style="font-size:10px;color:var(--faint)">Auto-feeds Functional score slider on Evaluation Criteria page</div>
+    </div>
+
+    <!-- S1 -->
+    <div class="spec-group open" id="sg-s1">
+      <div class="spec-group-hd" onclick="toggleSpec('sg-s1')">
+        <span class="spec-code">S1</span><span class="spec-group-title">Procurement Planning</span><span class="spec-chevron">▲</span>
+      </div>
+      <div class="spec-body">
+        <div class="spec-item"><span class="spec-ref">S1(a)</span><span class="spec-text">Annual Procurement Plan scheduling, updating and tracking per agency</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S1(b)</span><span class="spec-text">Integration of Annual Procurement Planning with national/sub-national budget management processes</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S1(c)</span><span class="spec-text">Individual procurement transaction planning including conflict of interest declarations</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+      </div>
+    </div>
+
+    <!-- S2 -->
+    <div class="spec-group" id="sg-s2">
+      <div class="spec-group-hd" onclick="toggleSpec('sg-s2')">
+        <span class="spec-code">S2</span><span class="spec-group-title">Procurement Notices & Documents</span><span class="spec-chevron">▼</span>
+      </div>
+      <div class="spec-body">
+        <div class="spec-item"><span class="spec-ref">S2(a)</span><span class="spec-text">Create, publish and manage tender and contract award notices online</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S2(b)</span><span class="spec-text">Consolidated national portal with search by date, open/closed status, agency and commodity code</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S2(c)</span><span class="spec-text">Secure storage of supplier responses until closing date and time</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S2(d)</span><span class="spec-text">Automated bid opening and reporting</span><span class="spec-priority sp-med">Med</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+      </div>
+    </div>
+
+    <!-- S3 -->
+    <div class="spec-group" id="sg-s3">
+      <div class="spec-group-hd" onclick="toggleSpec('sg-s3')">
+        <span class="spec-code">S3</span><span class="spec-group-title">e-Quotations, e-Tendering & e-Bidding</span><span class="spec-chevron">▼</span>
+      </div>
+      <div class="spec-body">
+        <div class="spec-item"><span class="spec-ref">S3(a)</span><span class="spec-text">Tools for creating, publishing and managing quotations and tenders</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S3(b)</span><span class="spec-text">Template-based quotations, tenders, evaluation criteria and contracts using standard PNG templates</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S3(c)</span><span class="spec-text">Copy and adjust previous quotation and tender documents</span><span class="spec-priority sp-med">Med</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S3(d)</span><span class="spec-text">Secure online bid submission, management and award mechanisms</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S3(e)</span><span class="spec-text">Pre-qualified vendor lists / supplier panels and targeted quotation requests</span><span class="spec-priority sp-med">Med</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S3(f)</span><span class="spec-text">NPA/regulation compliance including potential payment of bid securities</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+      </div>
+    </div>
+
+    <!-- S4 -->
+    <div class="spec-group" id="sg-s4">
+      <div class="spec-group-hd" onclick="toggleSpec('sg-s4')">
+        <span class="spec-code">S4</span><span class="spec-group-title">e-Evaluation</span><span class="spec-chevron">▼</span>
+      </div>
+      <div class="spec-body">
+        <div class="spec-item"><span class="spec-ref">S4(a)</span><span class="spec-text">Tabulate and compare supplier offers across all criteria</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S4(b)</span><span class="spec-text">Online management of evaluation team scoring</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S4(c)</span><span class="spec-text">Conflict of interest declarations for evaluation team members</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S4(d)</span><span class="spec-text">Automatic non-compliance assessment based on missing documents, fail answers to pass/fail questions</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S4(e)</span><span class="spec-text">Automated scoring calculation and ranking</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S4(f)</span><span class="spec-text">Automated due diligence — supplier financial ratios / financial health assessment</span><span class="spec-priority sp-med">Med</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+      </div>
+    </div>
+
+    <!-- S5 -->
+    <div class="spec-group" id="sg-s5">
+      <div class="spec-group-hd" onclick="toggleSpec('sg-s5')">
+        <span class="spec-code">S5</span><span class="spec-group-title">Dynamic Negotiations & e-Auctions</span><span class="spec-chevron">▼</span>
+      </div>
+      <div class="spec-body">
+        <div class="spec-item"><span class="spec-ref">S5(a)</span><span class="spec-text">Reverse e-auctions for real-time negotiation of procurement factors</span><span class="spec-priority sp-med">Med</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S5(b)</span><span class="spec-text">Forward e-auctions for sale/disposal of state assets</span><span class="spec-priority sp-low">Low</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+      </div>
+    </div>
+
+    <!-- S6 -->
+    <div class="spec-group" id="sg-s6">
+      <div class="spec-group-hd" onclick="toggleSpec('sg-s6')">
+        <span class="spec-code">S6</span><span class="spec-group-title">Contract Management</span><span class="spec-chevron">▼</span>
+      </div>
+      <div class="spec-body">
+        <div class="spec-item"><span class="spec-ref">S6(a)</span><span class="spec-text">Complete CLM — creation, negotiation, eSignature (Electronic Transactions Act 2021), approval, amendment, closure, performance tracking</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S6(b)</span><span class="spec-text">Integration with purchase-to-pay systems and automated contract monitoring</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S6(c)</span><span class="spec-text">Contract template library with approved and alternative clauses</span><span class="spec-priority sp-med">Med</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+      </div>
+    </div>
+
+    <!-- S7 -->
+    <div class="spec-group" id="sg-s7">
+      <div class="spec-group-hd" onclick="toggleSpec('sg-s7')">
+        <span class="spec-code">S7</span><span class="spec-group-title">Supplier Management</span><span class="spec-chevron">▼</span>
+      </div>
+      <div class="spec-body">
+        <div class="spec-item"><span class="spec-ref">S7(a)</span><span class="spec-text">Supplier registration, profile management, prequalification and ongoing performance evaluation (incl. women-owned, SME, D-U-N-S classification)</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S7(b)</span><span class="spec-text">Supplier portals for bid/query submission, tracking, updates and communications</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+      </div>
+    </div>
+
+    <!-- S8 -->
+    <div class="spec-group" id="sg-s8">
+      <div class="spec-group-hd" onclick="toggleSpec('sg-s8')">
+        <span class="spec-code">S8</span><span class="spec-group-title">Reporting, Analytics & Dashboards</span><span class="spec-chevron">▼</span>
+      </div>
+      <div class="spec-body">
+        <div class="spec-item"><span class="spec-ref">S8(a)</span><span class="spec-text">Customisable reports, dashboards and analytics for all user types</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S8(b)</span><span class="spec-text">KPI monitoring, compliance tracking and efficiency metrics</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S8(c)</span><span class="spec-text">User-defined real-time query functionality</span><span class="spec-priority sp-med">Med</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+      </div>
+    </div>
+
+    <!-- S9 -->
+    <div class="spec-group" id="sg-s9">
+      <div class="spec-group-hd" onclick="toggleSpec('sg-s9')">
+        <span class="spec-code">S9</span><span class="spec-group-title">Communication & Collaboration</span><span class="spec-chevron">▼</span>
+      </div>
+      <div class="spec-body">
+        <div class="spec-item"><span class="spec-ref">S9(a)</span><span class="spec-text">Push notifications — email and SMS to buyers/suppliers by commodity/service area</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S9(b)</span><span class="spec-text">Document management with version control and collaborative editing</span><span class="spec-priority sp-med">Med</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S9(c)</span><span class="spec-text">Mobile interface accessible via tablets and smartphones on mobile networks</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+      </div>
+    </div>
+
+    <!-- S10 -->
+    <div class="spec-group" id="sg-s10">
+      <div class="spec-group-hd" onclick="toggleSpec('sg-s10')">
+        <span class="spec-code">S10</span><span class="spec-group-title">Data Standards & Classifications</span><span class="spec-chevron">▼</span>
+      </div>
+      <div class="spec-body">
+        <div class="spec-item"><span class="spec-ref">S10(a)</span><span class="spec-text">Upload/download/storage of Word, Excel, PDF, ZIP; data export capability</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S10(b)</span><span class="spec-text">Open Contracting Data Standard (OCDS) compliance for procurement data publication</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S10(c)</span><span class="spec-text">UNSPSC or CPV commodity classification coding</span><span class="spec-priority sp-med">Med</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S10(d)</span><span class="spec-text">GIS location identification supporting geographic and informal addresses</span><span class="spec-priority sp-med">Med</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S10(e)</span><span class="spec-text">Supplier unique ID — PNG company registration + D-U-N-S Number support</span><span class="spec-priority sp-med">Med</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S10(f)</span><span class="spec-text">Supplier classification — holding co. vs subsidiary, women-owned, SME, charity</span><span class="spec-priority sp-med">Med</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+      </div>
+    </div>
+
+    <!-- S11 -->
+    <div class="spec-group" id="sg-s11">
+      <div class="spec-group-hd" onclick="toggleSpec('sg-s11')">
+        <span class="spec-code">S11</span><span class="spec-group-title">Online Government Marketplace</span><span class="spec-chevron">▼</span>
+      </div>
+      <div class="spec-body">
+        <div class="spec-item"><span class="spec-ref">S11(a)</span><span class="spec-text">Catalogue purchasing from approved vendors; punch-out to third-party marketplaces</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S11(b)</span><span class="spec-text">Catalogue management — prices, discounts, specifications, images for goods and services</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S11(c)</span><span class="spec-text">Online search, comparison, selection and purchasing approval workflows</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S11(d)</span><span class="spec-text">Vendor Rating System — buyer evaluation of supplier delivery performance</span><span class="spec-priority sp-med">Med</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+        <div class="spec-item"><span class="spec-ref">S11(e)</span><span class="spec-text">Integration with FMIS P2P to generate unique purchase orders for catalogue purchases</span><span class="spec-priority sp-high">High</span><select class="spec-comply" onchange="calcMatrix()"><option value="">— Rate —</option><option>Full</option><option>Partial</option><option>No</option><option>N/A</option></select></div>
+      </div>
+    </div>
+
+    <div class="alert a-info" style="margin-top:10px"><span class="alert-icon">ℹ</span><span id="matrix-summary">Mark your compliance level for each requirement above to track your proposal coverage. Fully stated requirements will appear in the bidding document compliance matrix.</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TECHNICAL REQUIREMENTS T1–T4
+══════════════════════════════════════ -->
+<div id="p-technical" class="page">
+  <div class="card">
+    <div class="card-hd"><div class="card-hd-icon">🔒</div><div><div class="card-hd-title">Technical Requirements T1–T4 (from RFI/01/2024)</div><div class="card-hd-sub">Address all items comprehensively in your Technical Part</div></div></div>
+    <div class="tech-req-grid">
+
+      <div class="tech-req">
+        <div class="tech-req-hd"><span class="tech-req-code">T1</span><div class="tech-req-title">System Architecture</div></div>
+        <ul class="tech-req-items">
+          <li><strong>T1(a) Data Sovereignty:</strong> On-premise at NPC's Port Moresby data centre OR cloud solution meeting PNG data sovereignty requirements. Explicitly state your hosting approach.</li>
+          <li><strong>T1(b) Multi-entity:</strong> Support for multiple government entities — national, provincial, and district level departments and agencies.</li>
+          <li><strong>T1(c) Scalability:</strong> Handle increasing users, transaction volumes, and data over time.</li>
+          <li><strong>T1(d) 7-Year Retention:</strong> Secure document storage and retrieval for 7 years post contract completion.</li>
+        </ul>
+      </div>
+
+      <div class="tech-req">
+        <div class="tech-req-hd"><span class="tech-req-code">T2</span><div class="tech-req-title">Security & Data Protection</div></div>
+        <ul class="tech-req-items">
+          <li><strong>T2(a):</strong> Data encryption, multi-factor user authentication, role-based access control (RBAC).</li>
+          <li><strong>T2(b):</strong> Compliance with international data protection standards adopted in PNG's regulatory framework.</li>
+          <li><strong>T2(c):</strong> Full audit trails, secure logging, and real-time monitoring.</li>
+          <li><strong>T2(d):</strong> Immutable storage of original supplier submissions — no unauthorised viewing, deletion or modification.</li>
+          <li><strong>T2(e):</strong> PCI DSS compliance for any credit card payment integration.</li>
+          <li><strong>T2(f):</strong> Support for higher security levels for classified procurement information.</li>
+        </ul>
+      </div>
+
+      <div class="tech-req">
+        <div class="tech-req-hd"><span class="tech-req-code">T3</span><div class="tech-req-title">Integration & Interoperability</div></div>
+        <ul class="tech-req-items">
+          <li><strong>T3(a):</strong> Integration with PNG government systems: company registration, TechnologyOne P2P (FMIS), IRC income tax, and inventory systems.</li>
+          <li><strong>T3(b):</strong> Open APIs and interoperability standards (REST, SOAP) for third-party and regional system connections.</li>
+          <li><strong>T3(c):</strong> Secure electronic payment for tender document fees — credit card and commercial bank gateways; PCI SSC compliance required.</li>
+        </ul>
+      </div>
+
+      <div class="tech-req">
+        <div class="tech-req-hd"><span class="tech-req-code">T4</span><div class="tech-req-title">User Experience & Accessibility</div></div>
+        <ul class="tech-req-items">
+          <li><strong>T4(a):</strong> Accessibility standards compliance — inclusive for all PNG user groups including those with disabilities.</li>
+          <li><strong>T4(b):</strong> Functional in remote locations with poor internet speeds and low bandwidth. State minimum bandwidth requirements clearly.</li>
+          <li><strong>T4(c):</strong> Mobile-network suitability — users pay for data usage; sessions may drop mid-transaction. Describe session recovery mechanisms.</li>
+        </ul>
+      </div>
+
+    </div>
+    <div class="alert a-teal" style="margin-top:10px"><span class="alert-icon">💡</span><span><strong>Tip:</strong> T1(a) data sovereignty and T3(a) TechnologyOne FMIS integration are NPC's highest-priority technical requirements based on the RFI objectives. Devote significant proposal space to these two areas with specific technical architecture diagrams and integration plans.</span></div>
+  </div>
+
+  <div class="card card-sm">
+    <div class="card-hd"><div class="card-hd-icon">🔧</div><div class="card-hd-title">Implementation, Training & Support Requirements</div></div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'ts-impl')">Implementation</button>
+      <button class="tab" onclick="switchTab(this,'ts-train')">Training</button>
+      <button class="tab" onclick="switchTab(this,'ts-supp')">Ongoing Support</button>
+      <button class="tab" onclick="switchTab(this,'ts-vendor')">Vendor Experience</button>
+    </div>
+    <div id="ts-impl" class="tab-pane active">
+      <div class="gap-sm">
+        <div style="font-size:12px;line-height:1.6">Address all of the following in your Implementation section:<br><br>
+        <strong>Project Management:</strong> Methodology (PRINCE2, PMBoK, Agile, or hybrid), critical phases, milestones, and deliverables aligned to GoPNG program timelines.<br><br>
+        <strong>Data Migration:</strong> Approach to migrating existing procurement data, documents, and records to the new system.<br><br>
+        <strong>Localisation:</strong> Customisation for PNG-specific requirements — National Procurement Act 2018 process workflows, PNG legislative templates, local currency (PGK), and time zones.<br><br>
+        <strong>Testing:</strong> User acceptance testing (UAT) plan, cybersecurity penetration testing, performance testing under low-bandwidth conditions.<br><br>
+        <strong>Go-live Strategy:</strong> Phased vs big-bang approach. NPC indicated preference for phasing starting with e-Tendering, supplier management and contract management.</div>
+      </div>
+    </div>
+    <div id="ts-train" class="tab-pane">
+      <div style="font-size:12px;line-height:1.6">
+        <strong>Target Training Groups (all in English):</strong><br>
+        • Government buyers (all agencies, national + provincial + district level)<br>
+        • Supplier / vendor community (including remote and low-tech suppliers)<br>
+        • NPC administrators and system administrators<br>
+        • State solicitors / legal officers<br>
+        • NPC oversight and monitoring users<br><br>
+        <strong>Required Training Elements:</strong><br>
+        • Training materials — user guides, video tutorials, quick reference cards<br>
+        • Train-the-trainer programme for sustainability<br>
+        • Change management strategy for adoption across PNG's complex geography<br>
+        • Consideration for remote regions and low-bandwidth delivery (offline materials)<br>
+        • Supplier onboarding event services (online and in-person registration events)
+      </div>
+    </div>
+    <div id="ts-supp" class="tab-pane">
+      <div style="font-size:12px;line-height:1.6">
+        <strong>Required post-deployment support commitments:</strong><br><br>
+        • <strong>Help desk:</strong> PNG time zone support hours, escalation tiers, response SLAs<br>
+        • <strong>Availability SLA:</strong> System uptime guarantee (suggest 99.5%+ target)<br>
+        • <strong>Updates & upgrades:</strong> Schedule and process for patches, new versions<br>
+        • <strong>Cybersecurity:</strong> Ongoing monitoring, vulnerability management, malware response<br>
+        • <strong>Issue resolution SLAs:</strong> Priority 1 / 2 / 3 / 4 response and fix times<br>
+        • <strong>Local support capacity:</strong> Describe in-country presence or partners in PNG<br>
+        • <strong>7-year document retention:</strong> Long-term data integrity obligations
+      </div>
+    </div>
+    <div id="ts-vendor" class="tab-pane">
+      <div style="font-size:12px;line-height:1.6">
+        <strong>NPC specifically requested in RFI/01/2024:</strong><br><br>
+        • <strong>Government e-GP experience:</strong> Especially developing countries or Oceania/Pacific region<br>
+        • <strong>Case studies:</strong> Minimum 3 reference projects with measurable outcomes; public sector preferred<br>
+        • <strong>Certifications:</strong> ISO 27001 (security), ISO 9001 (quality), relevant government procurement tech credentials<br>
+        • <strong>Partnerships:</strong> Sub-contractors or technology partners contributing to the solution — named with roles<br>
+        • <strong>Cybersecurity credentials:</strong> Specific certifications, penetration testing history, SOC reports<br>
+        • <strong>Pacific/PNG references:</strong> Any prior PNG government work or Pacific region deployments carry significant weight<br>
+        • <strong>System development history:</strong> Year the e-GP system was launched, major versions, current client count
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     COMPLIANCE MATRIX
+══════════════════════════════════════ -->
+<div id="p-compliance" class="page">
+  <div class="card">
+    <div class="card-hd"><div class="card-hd-icon">📋</div><div><div class="card-hd-title">Compliance & Proposal Coverage Matrix</div><div class="card-hd-sub">Use the Functional (S1–S11) page to rate compliance, then review summary here</div></div></div>
+    <div id="matrix-display">
+      <div class="alert a-info"><span class="alert-icon">ℹ</span><span>Go to the <strong>Functional S1–S11</strong> page and rate your compliance for each requirement using the dropdown selectors. Your rated responses will be summarised in this matrix.</span></div>
+    </div>
+    <div class="divider"></div>
+    <div class="card-hd" style="margin-bottom:8px"><div class="card-hd-icon">📝</div><div class="card-hd-title">Cost Structure Requirements (RFI Section 3.5)</div></div>
+    <table class="tbl">
+      <thead><tr><th>Cost Component</th><th>What to provide</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Licensing Model</strong></td><td>Subscription-based, perpetual licence, concurrent or named users — clearly state model</td><td><span class="comp-status cs-full">Required</span></td></tr>
+        <tr><td><strong>Implementation & Config</strong></td><td>Total cost of system setup, workflow configuration, process customisation, approval flows</td><td><span class="comp-status cs-full">Required</span></td></tr>
+        <tr><td><strong>Training Costs</strong></td><td>Buyer training, supplier training, admin training, train-the-trainer — itemised</td><td><span class="comp-status cs-full">Required</span></td></tr>
+        <tr><td><strong>Hosting</strong></td><td>On-premise infrastructure costs OR cloud hosting fees meeting PNG data sovereignty</td><td><span class="comp-status cs-full">Required</span></td></tr>
+        <tr><td><strong>Third-party Integrations</strong></td><td>Cost to integrate with TechnologyOne FMIS, company registration, IRC tax system</td><td><span class="comp-status cs-part">Itemise</span></td></tr>
+        <tr><td><strong>Ongoing Annual Support</strong></td><td>Years 1–5 maintenance and support pricing with SLA scope</td><td><span class="comp-status cs-full">Required</span></td></tr>
+        <tr><td><strong>e-Auction Services</strong></td><td>Per-event pricing for reverse and forward auction facilitation</td><td><span class="comp-status cs-part">If applicable</span></td></tr>
+        <tr><td><strong>Supplier Registration Events</strong></td><td>Cost for online/in-person supplier onboarding events</td><td><span class="comp-status cs-part">If applicable</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHECKLIST
+══════════════════════════════════════ -->
+<div id="p-checklist" class="page">
+  <div class="card">
+    <div class="card-hd"><div class="card-hd-icon">✅</div><div class="card-hd-title">Full Submission Checklist</div></div>
+    <div class="prog-wrap">
+      <div class="prog-hd"><span class="prog-lbl">Overall Completion</span><span class="prog-val" id="prog-pct">0%</span></div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'cl-admin')">Admin (6)</button>
+      <button class="tab" onclick="switchTab(this,'cl-tech')">Technical (9)</button>
+      <button class="tab" onclick="switchTab(this,'cl-fin')">Financial (5)</button>
+      <button class="tab" onclick="switchTab(this,'cl-pack')">Packaging (5)</button>
+      <button class="tab" onclick="switchTab(this,'cl-attend')">Attendance (3)</button>
+    </div>
+
+    <div id="cl-admin" class="tab-pane active">
+      <div class="cl-list">
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Written application submitted to NPC for bidding documents</div><div class="cl-desc">Email to e-GP@npc.gov.pg with company details, lot(s) of interest, and payment proof attached</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Document fee paid — PGK 5,000 to BSP Trust Account #7018100276</div><div class="cl-desc">BSB 088-294 · SWIFT BOSPPGPM · Or EFTPOS at NPC reception. Retain receipt.</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Bidding documents received by email from NPC</div><div class="cl-desc">Confirm receipt and review full bidding document including actual evaluation weights and minimum pass scores</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Bid-Securing Declaration completed (original, signed)</div><div class="cl-desc">Standard BSD form from bidding documents — original wet signature required</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Company registration & incorporation documents obtained</div><div class="cl-desc">Certificate of incorporation, business registration, relevant operating licences</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Board resolution / authorisation letter for bid signatory</div><div class="cl-desc">Authorising named person to sign and commit company to this bid</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+      </div>
+    </div>
+
+    <div id="cl-tech" class="tab-pane">
+      <div class="cl-list">
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Technical proposal written for each lot being bid</div><div class="cl-desc">Addressing all scope requirements; no pricing information included anywhere in technical sections</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Functional compliance matrix completed (S1–S11)</div><div class="cl-desc">Line-by-line response to all functional requirements from the RFI scope, indicating Full/Partial/No for each sub-item</div></div><span class="cl-tag ct-s">Scored</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Technical architecture documented (T1–T4)</div><div class="cl-desc">System architecture diagrams, data sovereignty approach, security model, API integration plan (especially TechnologyOne FMIS)</div></div><span class="cl-tag ct-s">Scored</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Implementation methodology and project plan (Gantt)</div><div class="cl-desc">Phased approach starting with e-Tendering + supplier + contract management; milestones and dependency mapping</div></div><span class="cl-tag ct-s">Scored</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">CVs prepared — PM, Solution Architect, Tech Lead, Training Lead, Support Manager</div><div class="cl-desc">Relevant certifications, e-GP project history, government sector experience — especially Pacific region</div></div><span class="cl-tag ct-s">Scored</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Minimum 3 reference projects with client contacts</div><div class="cl-desc">Include project scope, outcomes, measurable results, and contact details for NPC to verify. Pacific/developing country refs carry extra weight.</div></div><span class="cl-tag ct-s">Scored</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Support & maintenance plan with proposed SLAs</div><div class="cl-desc">Helpdesk in PNG timezone, P1/P2/P3/P4 response/fix SLAs, uptime guarantee, cybersecurity monitoring approach</div></div><span class="cl-tag ct-s">Scored</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Training plan and change management strategy</div><div class="cl-desc">Training approach per user group, train-the-trainer, offline materials for remote areas, supplier onboarding events</div></div><span class="cl-tag ct-s">Scored</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Cybersecurity credentials documented</div><div class="cl-desc">ISO 27001, SOC 2, penetration test history, PCI DSS compliance (if payment integration included)</div></div><span class="cl-tag ct-r">Recommended</span></div>
+      </div>
+    </div>
+
+    <div id="cl-fin" class="tab-pane">
+      <div class="cl-list">
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Priced Bill of Quantities per lot</div><div class="cl-desc">Complete BoQ per bidding document format with all unit prices, quantities, and totals in PGK</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Annual maintenance pricing — Years 1 through 5</div><div class="cl-desc">Year-by-year breakdown with scope of services included at each year</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Training cost schedule</div><div class="cl-desc">Detailed breakdown by training type, number of days, delivery mode, participant assumptions</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Licensing / SaaS subscription model and total cost of ownership</div><div class="cl-desc">Perpetual vs subscription; named vs concurrent users; 5-year TCO clearly presented</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Tax status, currency declaration, and bid validity confirmation</div><div class="cl-desc">Inclusive/exclusive of VAT/GST; currency confirmed; 180-day validity explicitly stated</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Bid validity 180 days explicitly stated in Financial Part envelope</div><div class="cl-desc">A written statement in the Financial Part confirming the bid remains valid for 180 days from 15 June 2026 (i.e. until 12 December 2026)</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+      </div>
+    </div>
+
+    <div id="cl-pack" class="tab-pane">
+      <div class="cl-list">
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Technical Part sealed in separate inner envelope — labelled correctly</div><div class="cl-desc">Label: "TECHNICAL PART" + Bidder Name + NPC/2026-26 + Lot number(s)</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Financial Part sealed in separate inner envelope — labelled correctly</div><div class="cl-desc">Label: "FINANCIAL PART" + Bidder Name + NPC/2026-26 + Lot number(s)</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Both inner envelopes placed inside outer envelope labelled "ORIGINAL BID"</div><div class="cl-desc">Outer envelope: Bidder name · address · NPC/2026-26 · Lot(s) · "DO NOT OPEN BEFORE 16 JUNE 2026 11:00 AM"</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Bid physically delivered to NPC before 17:00 on 15 June 2026</div><div class="cl-desc">Hand-deliver to NPC Reception, Twin Tower 1, Level 2, Sir John Guise Drive, Port Moresby. Obtain stamped receipt.</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Delivery receipt obtained from NPC reception</div><div class="cl-desc">Retain as proof of on-time submission — critical for any disputes</div></div><span class="cl-tag ct-m">Mandatory</span></div>
+      </div>
+    </div>
+
+    <div id="cl-attend" class="tab-pane">
+      <div class="cl-list">
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Registered for Bidder Presentation (25 May 2026, 11:00 AM PNG)</div><div class="cl-desc">Email emmanuel.mabi@npc.gov.pg to register. Prepare clarification questions from review of this RFP and the RFI/01/2024.</div></div><span class="cl-tag ct-r">Recommended</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Clarification questions prepared for Bidder Presentation</div><div class="cl-desc">Review all scope areas S1–S11 and T1–T4 for ambiguities; note any gaps in the RFP that need clarification before the bidding document is received</div></div><span class="cl-tag ct-r">Recommended</span></div>
+        <div class="cl-item" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-tick">✓</span></div><div><div class="cl-name">Representative designated for 1st Public Opening (16 June, 11:00 AM)</div><div class="cl-desc">Designate a company representative to attend at NPC premises — confirms technical envelopes opened and witness the process</div></div><span class="cl-tag ct-r">Recommended</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAYMENT
+══════════════════════════════════════ -->
+<div id="p-payment" class="page">
+  <div class="card">
+    <div class="card-hd"><div class="card-hd-icon">💳</div><div class="card-hd-title">Tender Document Fee — PGK 5,000 (Non-Refundable)</div></div>
+    <div class="alert a-warning" style="margin-bottom:1rem"><span class="alert-icon">⚠</span><span>The PGK 5,000 document fee is <strong>non-refundable</strong>. Retain your payment receipt — it must be included in your Technical Part envelope as proof of eligibility to bid.</span></div>
+    <div class="pay-grid">
+      <span class="pay-lbl">Fee Amount</span><span class="pay-val hi">PGK 5,000.00 — Non-Refundable</span>
+      <div class="pay-div"></div>
+      <span class="pay-lbl">Account Name</span><span class="pay-val">National Procurement Commission Bid Refund Trust Account</span>
+      <span class="pay-lbl">Account Number</span><span class="pay-val">7018100276</span>
+      <span class="pay-lbl">Bank</span><span class="pay-val">Bank South Pacific (BSP)</span>
+      <span class="pay-lbl">Branch</span><span class="pay-val">Port Moresby (Down Town)</span>
+      <span class="pay-lbl">BSB Code</span><span class="pay-val">088-294</span>
+      <span class="pay-lbl">SWIFT</span><span class="pay-val">BOSPPGPM</span>
+      <div class="pay-div"></div>
+      <span class="pay-lbl">Alternative</span><span class="pay-val" style="font-family:'Space Grotesk',sans-serif;font-size:12px">EFTPOS at NPC Reception, Twin Tower 1, Ground Floor, Port Moresby</span>
+    </div>
+  </div>
+  <div class="card card-sm">
+    <div class="card-hd"><div class="card-hd-icon">🔢</div><div class="card-hd-title">Steps After Payment</div></div>
+    <div class="tl">
+      <div class="tl-row"><div class="tl-date">Step 1</div><div><div class="tl-title">Make BSP bank transfer or EFTPOS payment</div><div class="tl-desc">Transfer PGK 5,000 from your company bank account. Use RFP reference NPC/2026-26 and your company name in the payment reference field. Save proof of payment.</div></div></div>
+      <div class="tl-row"><div class="tl-date">Step 2</div><div><div class="tl-title">Submit written application by email to e-GP@npc.gov.pg</div><div class="tl-desc">State: company name, registration number, contact person, email, lot(s) of interest, and attach payment receipt. Request bidding documents for NPC/2026-26.</div></div></div>
+      <div class="tl-row"><div class="tl-date">Step 3</div><div><div class="tl-title">Receive bidding documents by email (digital format only)</div><div class="tl-desc">Review full bidding document carefully — it contains actual evaluation weights, minimum pass scores, required templates, and all submission format requirements that override this guide.</div></div></div>
+      <div class="tl-row"><div class="tl-date">Step 4</div><div><div class="tl-title">Register for Bidder Presentation (25 May 2026)</div><div class="tl-desc">Email emmanuel.mabi@npc.gov.pg to receive the online meeting invitation. Prepare specific clarification questions from your document review.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     LEGAL FRAMEWORK
+══════════════════════════════════════ -->
+<div id="p-legal" class="page">
+  <div class="card">
+    <div class="card-hd"><div class="card-hd-icon">⚖</div><div><div class="card-hd-title">Legal & Regulatory Framework</div><div class="card-hd-sub">Your proposal and system must demonstrate compliance with all applicable PNG legislation</div></div></div>
+    <div class="legal-card">
+      <div class="legal-act">National Procurement Act, 2018 (amended 2022) <span style="font-size:10px;font-weight:600;color:var(--blue);cursor:pointer;margin-left:8px" onclick="navToSpec('functional','sg-s3')">→ S3(f) Compliance</span> <span style="font-size:10px;font-weight:600;color:var(--blue);cursor:pointer;margin-left:6px" onclick="navToSpec('functional','sg-s4')">→ S4 Evaluation</span></div>
+      <div class="legal-desc">Primary legislation governing all public procurement in PNG. Your system must be configurable to enforce all 18 procurement steps, approval workflows, evaluation procedures, and reporting requirements mandated by this Act. This RFP is conducted in full compliance with this Act.</div>
+      <div class="legal-link">→ finance.gov.pg/wp-content/uploads/2023/04/Certified_National_Procurement_Act_2018.pdf</div>
+    </div>
+    <div class="legal-card">
+      <div class="legal-act">Public Finances (Management) Act 1995</div>
+      <div class="legal-desc">Governs all financial management of public funds. Your system must align with financial management controls, budget allocation (Authority to Pre-Commit), and spend governance requirements under this Act.</div>
+      <div class="legal-link">→ finance.gov.pg/amended-public-finances-management-act-pfma-1995/</div>
+    </div>
+    <div class="legal-card">
+      <div class="legal-act">Digital Government Act, 2022</div>
+      <div class="legal-desc">Establishes the digital government framework for PNG. The e-GP system must align with relevant sections governing digital service delivery, interoperability, and data standards for government digital services.</div>
+      <div class="legal-link">→ parliament.gov.pg/uploads/acts/22A_41.pdf</div>
+    </div>
+    <div class="legal-card">
+      <div class="legal-act">Electronic Transactions Act, 2021 <span style="font-size:10px;font-weight:600;color:var(--blue);cursor:pointer;margin-left:8px" onclick="navToSpec('functional','sg-s6')">→ S6(a) eSignature</span></div>
+      <div class="legal-desc">Legal basis for electronic signatures and digital transactions in PNG. eSignatures used in the CLM module (S6a) must comply with this Act. Critical for contract formation and award processes.</div>
+      <div class="legal-link">→ parliament.gov.pg/uploads/acts/21A_38.pdf</div>
+    </div>
+    <div class="legal-card">
+      <div class="legal-act">PNG Digital Government Plan 2023–27</div>
+      <div class="legal-desc">This e-GP project is listed as Program 1, Project 1 eProcurement in the PNG Digital Government Plan. Demonstrate awareness of this strategic context and your solution's contribution to PNG's broader digital transformation goals.</div>
+    </div>
+    <div class="legal-card">
+      <div class="legal-act">Open Contracting Data Standard (OCDS) <span style="font-size:10px;font-weight:600;color:var(--blue);cursor:pointer;margin-left:8px" onclick="navToSpec('functional','sg-s10')">→ S10(b) OCDS</span> <span style="font-size:10px;font-weight:600;color:var(--blue);cursor:pointer;margin-left:6px" onclick="navToSpec('functional','sg-s8')">→ S8 Reporting</span></div>
+      <div class="legal-desc">International transparency standard for procurement data. Your system (particularly Lot 4 data warehouse) must support OCDS-compliant publication of procurement data as required under S10(b).</div>
+      <div class="legal-link">→ standard.open-contracting.org/latest/en/</div>
+    </div>
+    <div class="alert a-teal" style="margin-top:10px"><span class="alert-icon">💡</span><span><strong>Proposal Tip:</strong> Dedicate a section in your Technical Proposal specifically to legal and regulatory compliance. Map each Act/standard to specific system features or configuration settings that enforce compliance. NPC evaluators will be looking for concrete evidence, not general statements.</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CONTACT
+══════════════════════════════════════ -->
+<div id="p-contact" class="page">
+  <div class="card">
+    <div class="card-hd"><div class="card-hd-icon">📍</div><div class="card-hd-title">NPC Contact Details & Submission Address</div></div>
+    <div class="ct-row"><div class="ct-ico">🏛</div><div><div class="ct-lbl">Procuring Entity</div><div class="ct-val">National Procurement Commission — Independent State of Papua New Guinea</div></div></div>
+    <div class="ct-row"><div class="ct-ico">📍</div><div><div class="ct-lbl">Physical Address (Submission & Visits)</div><div class="ct-val">Twin Tower 1, Level 2, Sir John Guise Drive, Waigani, Port Moresby, NCD</div></div></div>
+    <div class="ct-row"><div class="ct-ico">📮</div><div><div class="ct-lbl">Postal Address</div><div class="ct-val">P.O Box 6457, BOROKO, National Capital District, 111</div></div></div>
+    <div class="ct-row"><div class="ct-ico">📞</div><div><div class="ct-lbl">Phone</div><div class="ct-val">(+675) 303 8800 &nbsp;|&nbsp; (+675) 311 3777 / 3779</div></div></div>
+    <div class="ct-row"><div class="ct-ico">✉</div><div><div class="ct-lbl">e-GP RFP Enquiries</div><div class="ct-val"><a href="mailto:e-GP@npc.gov.pg">e-GP@npc.gov.pg</a></div></div></div>
+    <div class="ct-row"><div class="ct-ico">📝</div><div><div class="ct-lbl">Bidder Presentation Registration</div><div class="ct-val"><a href="mailto:emmanuel.mabi@npc.gov.pg">emmanuel.mabi@npc.gov.pg</a></div></div></div>
+    <div class="ct-row"><div class="ct-ico">👤</div><div><div class="ct-lbl">CEO / Authorised By</div><div class="ct-val">Joe Sapa — Chief Executive Officer, National Procurement Commission</div></div></div>
+    <div class="ct-row"><div class="ct-ico">🌐</div><div><div class="ct-lbl">NPC Website</div><div class="ct-val"><a href="https://www.npc.gov.pg" target="_blank">www.npc.gov.pg</a></div></div></div>
+  </div>
+
+  <div class="card card-sm">
+    <div class="card-hd"><div class="card-hd-icon">⚡</div><div class="card-hd-title">Quick Actions</div></div>
+    <div class="btns">
+      <a href="mailto:e-GP@npc.gov.pg?subject=Written Application for Bidding Documents — NPC%2F2026-26&body=Dear Chief Executive Officer%2C%0A%0AWe formally request the bidding documents for RFP NPC%2F2026-26 (Electronic Government Procurement System).%0A%0ACompany Name%3A%0ARegistration No.%3A%0ALot(s) of Interest%3A%0APayment Reference%2FDate%3A%0AContact Email%3A%0AContact Phone%3A%0A%0AProof of PGK 5%2C000 payment to NPC BSP Trust Account is attached.%0A%0AYours sincerely%2C" class="btn btn-navy">✉ Email: Request Bid Documents</a>
+      <a href="mailto:emmanuel.mabi@npc.gov.pg?subject=Registration%3A Bidder Presentation NPC%2F2026-26 — 25 May 2026&body=Dear Emmanuel%2C%0A%0AWe wish to register for the Bidder Presentation for e-GP RFP NPC%2F2026-26 on 25 May 2026 at 11%3A00 AM PNG Time.%0A%0ACompany%3A%0AContact Person%3A%0ADesignation%3A%0AEmail%3A%0APhone%3A%0A%0AThank you." class="btn btn-outline">📅 Register: Bidder Presentation</a>
+      <a href="https://www.npc.gov.pg" target="_blank" class="btn btn-outline">🌐 NPC Website</a>
+    </div>
+  </div>
+
+  <div class="alert a-success"><span class="alert-icon">✓</span><span><strong>Final Reminder:</strong> Physical sealed bid to NPC, Twin Tower 1, Level 2, Sir John Guise Drive by <strong>17:00 PNG time on 15 June 2026</strong>. Obtain stamped receipt. Attend the public Technical Part opening on <strong>16 June 2026 at 11:00 AM</strong>.</span></div>
+</div>
+
+</main>
+</div>
+
+<footer style="background:var(--navy);border-top:3px solid var(--png-gold);color:rgba(255,255,255,0.45);text-align:center;padding:14px 2rem;font-size:10px;letter-spacing:0.05em;margin-top:2rem">
+  <span style="color:var(--png-gold);font-weight:700">NPC/2026-26</span> · Electronic Government Procurement System · National Procurement Commission · Papua New Guinea · Authorised: Joe Sapa CEO · Issued 15 May 2026 · Based on RFI/01/2024 (October 2024)
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  e-GP BID APP v3 — AUDITED & FIXED
+//  Fixes: C1 lot-filter, C2 matrix→score feed,
+//  C3 localStorage persistence, C4 lot double-toggle,
+//  M1 weight sum display, M2 live matrix update,
+//  M3 export report, M4 fin validity checklist,
+//  O1 robust tab scope, O2 timezone display,
+//  O3 legal→spec nav, T1 timestamps, T2 live coverage
+//  bar on functional page, T3 bid readiness score,
+//  T4 vendor section self-rating
+// ═══════════════════════════════════════════════════
+
+// ── STATE ──
+const STATE_KEY = 'egp_bid_v3';
+let state = {
+  checklist: {},   // id → {done, ts}
+  compliance: {},  // spec-ref → value
+  scores: {s1:70,s2:70,s3:70,s4:70,s5:70},
+  lots: {1:false,2:false,3:false,4:false},
+  vendorRatings: {},
+  lastSaved: null
+};
+
+function saveState() {
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch(e) {}
+  state.lastSaved = Date.now();
+  const el = document.getElementById('last-saved');
+  if (el) el.textContent = 'Saved ' + new Date().toLocaleTimeString();
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (raw) state = Object.assign(state, JSON.parse(raw));
+  } catch(e) {}
+}
+
+let saveTimer;
+function debouncedSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 500); }
+
+// ── NAVIGATION ──
+function nav(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-btn').forEach(b => b.classList.remove('active'));
+  const pg = document.getElementById('p-' + id);
+  if (pg) pg.classList.add('active');
+  if (btn) btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // O3: refresh compliance when navigating to that page
+  if (id === 'compliance') updateMatrixDisplay();
+  // T2: refresh live bar when returning to functional page
+  if (id === 'functional') updateLiveCoverageBar();
+}
+
+// ── TABS — FIX O1: use data-tabgroup for robust scope ──
+function switchTab(btn, paneId) {
+  const group = btn.dataset.tabgroup || btn.closest('[data-tabgroup]')?.dataset.tabgroup;
+  if (group) {
+    document.querySelectorAll(`[data-tabgroup="${group}"] .tab`).forEach(t => t.classList.remove('active'));
+    document.querySelectorAll(`[data-tabgroup="${group}"] .tab-pane`).forEach(p => p.classList.remove('active'));
+  } else {
+    const parent = btn.closest('.card') || btn.closest('.page');
+    parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    parent.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  }
+  btn.classList.add('active');
+  const pane = document.getElementById(paneId);
+  if (pane) pane.classList.add('active');
+}
+
+// ── LOTS — FIX C1 (lot→checklist filter) + C4 (double-toggle bug) ──
+function onLotChange(n) {
+  const cb = document.getElementById('cb' + n);
+  const card = document.getElementById('lot' + n);
+  if (!cb || !card) return;
+  state.lots[n] = cb.checked;
+  card.classList.toggle('sel', cb.checked);
+  applyLotFilter();
+  updateProgress();
+  debouncedSave();
+}
+
+function applyLotFilter() {
+  const anySelected = Object.values(state.lots).some(v => v);
+  document.querySelectorAll('.cl-item[data-lots]').forEach(item => {
+    if (!anySelected) {
+      item.classList.remove('lot-dim'); return;
+    }
+    const itemLots = (item.dataset.lots || '').split(',').map(x => x.trim());
+    const relevant = itemLots.some(l => state.lots[parseInt(l)]);
+    item.classList.toggle('lot-dim', !relevant);
+  });
+}
+
+// ── SPEC GROUPS ──
+function toggleSpec(id) {
+  const g = document.getElementById(id);
+  if (!g) return;
+  g.classList.toggle('open');
+  const chev = g.querySelector('.spec-chevron');
+  if (chev) chev.textContent = g.classList.contains('open') ? '▲' : '▼';
+}
+
+// ── CHECKLIST — FIX T1 (timestamps) ──
+function toggleCL(item) {
+  if (item.classList.contains('na')) return;
+  const id = item.dataset.clid || item.querySelector('.cl-name')?.textContent?.slice(0,20);
+  const nowDone = !item.classList.contains('done');
+  item.classList.toggle('done', nowDone);
+  if (id) {
+    if (nowDone) {
+      state.checklist[id] = { done: true, ts: Date.now() };
+      let tsEl = item.querySelector('.cl-ts');
+      if (!tsEl) { tsEl = document.createElement('span'); tsEl.className = 'cl-ts'; item.querySelector('.cl-desc')?.after(tsEl); }
+      tsEl.textContent = '✓ ' + new Date().toLocaleString();
+      tsEl.style.cssText = 'font-size:9px;color:var(--green);display:block;margin-top:2px';
+    } else {
+      delete state.checklist[id];
+      const tsEl = item.querySelector('.cl-ts');
+      if (tsEl) tsEl.remove();
+    }
+  }
+  updateProgress();
+  debouncedSave();
+}
+
+function updateProgress() {
+  const all = document.querySelectorAll('.cl-item:not(.na):not(.lot-dim)');
+  const done = document.querySelectorAll('.cl-item.done:not(.lot-dim)');
+  const allTotal = document.querySelectorAll('.cl-item:not(.na)').length;
+  const doneTotal = document.querySelectorAll('.cl-item.done').length;
+  const pct = all.length ? Math.round((done.length / all.length) * 100) : 0;
+  const fill = document.getElementById('prog-fill');
+  const val = document.getElementById('prog-pct');
+  const sbFill = document.getElementById('sb-fill');
+  const sbPct = document.getElementById('sb-pct');
+  const sbDone = document.getElementById('sb-done');
+  if (fill) fill.style.width = pct + '%';
+  if (val) val.textContent = pct + '%';
+  if (sbFill) sbFill.style.width = pct + '%';
+  if (sbPct) sbPct.textContent = pct + '%';
+  if (sbDone) sbDone.textContent = doneTotal + ' of ' + allTotal + ' items done';
+  updateBidReadiness();
+}
+
+// ── MATRIX CALC — FIX C2 (→score feed) + M2 (live update) + T2 (live bar) ──
+function calcMatrix() {
+  const selects = document.querySelectorAll('.spec-comply');
+  let full = 0, part = 0, no = 0, rated = 0;
+  selects.forEach(s => {
+    if (s.value === 'Full') full++;
+    else if (s.value === 'Partial') part++;
+    else if (s.value === 'No') no++;
+    if (s.value && s.value !== 'N/A') rated++;
+    // persist
+    if (s.dataset.ref) state.compliance[s.dataset.ref] = s.value;
+  });
+  const total = selects.length;
+
+  // FIX C2: auto-feed functional score into score estimator slider s1
+  if (rated > 0) {
+    const funcScore = Math.round(((full * 1 + part * 0.5) / rated) * 100);
+    const s1 = document.getElementById('s1');
+    if (s1) {
+      s1.value = funcScore;
+      state.scores.s1 = funcScore;
+    }
+    const autoTag = document.getElementById('s1-auto-tag');
+    if (autoTag) autoTag.textContent = `Auto: ${funcScore} (from ${rated} rated items)`;
+  }
+
+  const summary = document.getElementById('matrix-summary');
+  if (summary) {
+    summary.innerHTML = `<strong>${rated}/${total} rated</strong> · Full: <strong style="color:var(--green)">${full}</strong> · Partial: <strong style="color:var(--amber)">${part}</strong> · Gaps: <strong style="color:var(--red)">${no}</strong>${no > 0 ? ` · ⚠ ${no} items need narrative workarounds` : rated > 0 ? ' · ✓ Looking strong' : ''}`;
+  }
+
+  updateMatrixDisplay(full, part, no, rated, total);
+  updateLiveCoverageBar(full, part, no, rated, total);
+  updateScores();
+  debouncedSave();
+}
+
+function updateMatrixDisplay(full, part, no, rated, total) {
+  if (full === undefined) {
+    const selects = document.querySelectorAll('.spec-comply');
+    full=0; part=0; no=0; rated=0; total=selects.length;
+    selects.forEach(s => {
+      if (s.value==='Full') full++;
+      else if (s.value==='Partial') part++;
+      else if (s.value==='No') no++;
+      if (s.value && s.value!=='N/A') rated++;
+    });
+  }
+  const matDisplay = document.getElementById('matrix-display');
+  if (!matDisplay || rated === 0) return;
+  const ts = new Date().toLocaleTimeString();
+  matDisplay.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px">
+      <div style="background:var(--green-pale);border:1px solid rgba(10,102,66,0.2);border-radius:var(--r);padding:14px;text-align:center">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:28px;color:var(--green);font-weight:500">${full}</div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--green);margin-top:3px">Full Compliance</div>
+      </div>
+      <div style="background:var(--amber-pale);border:1px solid rgba(168,98,0,0.2);border-radius:var(--r);padding:14px;text-align:center">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:28px;color:var(--amber);font-weight:500">${part}</div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--amber);margin-top:3px">Partial</div>
+      </div>
+      <div style="background:var(--red-pale);border:1px solid rgba(163,45,45,0.2);border-radius:var(--r);padding:14px;text-align:center">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:28px;color:var(--red);font-weight:500">${no}</div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--red);margin-top:3px">Gaps</div>
+      </div>
+    </div>
+    <div style="background:var(--surface);border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--muted)">
+      <strong>${rated}/${total}</strong> requirements assessed · Full: <strong>${total>0?Math.round(full/total*100):0}%</strong> · Partial: <strong>${total>0?Math.round(part/total*100):0}%</strong> · Gaps: <strong>${total>0?Math.round(no/total*100):0}%</strong>
+      · <span style="color:var(--faint);font-size:10px">Updated ${ts}</span>
+      ${no > 0 ? `<br><span style="color:var(--red)">⚠ ${no} non-compliant items need narrative workarounds in your Technical Part.</span>` : ''}
+    </div>`;
+}
+
+// FIX T2: live coverage bar on functional page
+function updateLiveCoverageBar(full, part, no, rated, total) {
+  const bar = document.getElementById('live-coverage-bar');
+  const lbl = document.getElementById('live-coverage-lbl');
+  if (!bar || !lbl) return;
+  if (full === undefined) {
+    const selects = document.querySelectorAll('.spec-comply');
+    full=0; part=0; no=0; rated=0; total=selects.length;
+    selects.forEach(s => {
+      if (s.value==='Full') full++;
+      else if (s.value==='Partial') part++;
+      else if (s.value==='No') no++;
+      if (s.value && s.value!=='N/A') rated++;
+    });
+  }
+  const pct = total > 0 ? Math.round(rated/total*100) : 0;
+  bar.style.width = pct + '%';
+  lbl.textContent = `Rated: ${rated}/${total} · Full: ${full} · Partial: ${part} · Gaps: ${no}`;
+}
+
+// ── SCORE SLIDERS ──
+function updateScores() {
+  const weights = [0.35, 0.20, 0.20, 0.15, 0.10];
+  let total = 0;
+  for (let i = 1; i <= 5; i++) {
+    const slider = document.getElementById('s' + i);
+    const fill = document.getElementById('sf' + i);
+    const val = document.getElementById('sv' + i);
+    if (slider) {
+      const v = parseInt(slider.value);
+      state.scores['s'+i] = v;
+      if (fill) fill.style.width = v + '%';
+      if (val) val.textContent = v;
+      total += v * weights[i - 1];
+    }
+  }
+  const totalEl = document.getElementById('total-score');
+  const verdict = document.getElementById('score-verdict');
+  if (totalEl) totalEl.textContent = total.toFixed(1);
+  if (verdict) {
+    if (total >= 80) { verdict.textContent = 'Strong — likely to qualify'; verdict.style.color = '#9fe1cb'; }
+    else if (total >= 65) { verdict.textContent = 'Likely to qualify — improve documentation'; verdict.style.color = '#FAC775'; }
+    else if (total >= 50) { verdict.textContent = 'Borderline — significant gaps remain'; verdict.style.color = '#F0997B'; }
+    else { verdict.textContent = 'Below threshold — major gaps'; verdict.style.color = '#F7C1C1'; }
+  }
+  updateBidReadiness();
+  debouncedSave();
+}
+
+// FIX T3: composite bid readiness indicator
+function updateBidReadiness() {
+  const allCL = document.querySelectorAll('.cl-item:not(.na)').length;
+  const doneCL = document.querySelectorAll('.cl-item.done').length;
+  const clPct = allCL > 0 ? (doneCL / allCL) * 100 : 0;
+
+  const selects = document.querySelectorAll('.spec-comply');
+  let rated = 0, full = 0;
+  selects.forEach(s => {
+    if (s.value && s.value !== 'N/A') rated++;
+    if (s.value === 'Full') full++;
+  });
+  const compPct = selects.length > 0 ? (rated / selects.length) * 100 : 0;
+
+  const weights = [0.35, 0.20, 0.20, 0.15, 0.10];
+  let techScore = 0;
+  for (let i = 1; i <= 5; i++) {
+    const sl = document.getElementById('s' + i);
+    if (sl) techScore += parseInt(sl.value) * weights[i-1];
+  }
+
+  const readiness = Math.round((clPct * 0.40) + (compPct * 0.35) + (techScore * 0.25));
+  const rEl = document.getElementById('bid-readiness');
+  const rBar = document.getElementById('readiness-bar');
+  const rLbl = document.getElementById('readiness-label');
+  if (rEl) rEl.textContent = readiness + '%';
+  if (rBar) rBar.style.width = readiness + '%';
+  if (rLbl) {
+    if (readiness >= 80) { rLbl.textContent = 'Strong'; rLbl.style.color = 'var(--green)'; }
+    else if (readiness >= 60) { rLbl.textContent = 'Developing'; rLbl.style.color = 'var(--amber)'; }
+    else if (readiness >= 35) { rLbl.textContent = 'In Progress'; rLbl.style.color = 'var(--blue)'; }
+    else { rLbl.textContent = 'Not Started'; rLbl.style.color = 'var(--red)'; }
+  }
+}
+
+// ── COUNTDOWN — FIX O2 (show user local time) ──
+function tick() {
+  const deadline = new Date('2026-06-15T17:00:00+10:00');
+  const now = new Date();
+  const diff = deadline - now;
+  const pad = n => String(Math.max(0, n)).padStart(2, '0');
+  if (diff <= 0) {
+    ['d','h','m','s'].forEach(u => { const el = document.getElementById('cd-' + u); if (el) el.textContent = '00'; });
+    const lte = document.getElementById('local-deadline');
+    if (lte) lte.textContent = 'Deadline has passed.';
+    return;
+  }
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  const d = document.getElementById('cd-d'); if (d) d.textContent = days;
+  const h = document.getElementById('cd-h'); if (h) h.textContent = pad(hours);
+  const m = document.getElementById('cd-m'); if (m) m.textContent = pad(mins);
+  const s = document.getElementById('cd-s'); if (s) s.textContent = pad(secs);
+  // Show local equivalent once
+  const lte = document.getElementById('local-deadline');
+  if (lte && !lte.dataset.set) {
+    lte.textContent = 'In your local time: ' + deadline.toLocaleString(undefined, {dateStyle:'medium', timeStyle:'short'});
+    lte.dataset.set = '1';
+  }
+}
+
+// FIX M3: export status report
+function exportReport() {
+  const allCL = document.querySelectorAll('.cl-item:not(.na)');
+  const doneCL = document.querySelectorAll('.cl-item.done');
+  const selects = document.querySelectorAll('.spec-comply');
+  let rated=0, full=0, part=0, no=0;
+  selects.forEach(s => {
+    if (s.value==='Full') full++;
+    else if (s.value==='Partial') part++;
+    else if (s.value==='No') no++;
+    if (s.value && s.value!=='N/A') rated++;
+  });
+  const weights = [0.35,0.20,0.20,0.15,0.10];
+  let techScore = 0;
+  for (let i=1; i<=5; i++) { const sl=document.getElementById('s'+i); if(sl) techScore += parseInt(sl.value)*weights[i-1]; }
+
+  let lines = [
+    '═══════════════════════════════════',
+    'e-GP BID PREPARATION STATUS REPORT',
+    'NPC/2026-26 · Papua New Guinea',
+    'Generated: ' + new Date().toLocaleString(),
+    '═══════════════════════════════════',
+    '',
+    '── SUBMISSION CHECKLIST ──',
+    `Completed: ${doneCL.length} / ${allCL.length} (${Math.round(doneCL.length/allCL.length*100)}%)`,
+    '',
+  ];
+  allCL.forEach(item => {
+    const name = item.querySelector('.cl-name')?.textContent || '';
+    const tag = item.querySelector('.cl-tag')?.textContent || '';
+    const ts = item.querySelector('.cl-ts')?.textContent || '';
+    const done = item.classList.contains('done');
+    lines.push(`${done ? '[✓]' : '[ ]'} ${name} [${tag}]${ts ? ' — ' + ts : ''}`);
+  });
+  lines.push('', '── FUNCTIONAL COMPLIANCE (S1–S11) ──');
+  lines.push(`Rated: ${rated}/${selects.length} · Full: ${full} · Partial: ${part} · Gaps: ${no}`);
+  selects.forEach(s => {
+    if (s.value) lines.push(`  ${s.dataset.ref || '?'}: ${s.value}`);
+  });
+  lines.push('', '── TECHNICAL SCORE ESTIMATE ──');
+  lines.push(`Weighted Score: ${techScore.toFixed(1)} / 100`);
+  for (let i=1;i<=5;i++) { const sl=document.getElementById('s'+i); if(sl) lines.push(`  Criterion ${i}: ${sl.value}`); }
+  lines.push('', '── BID READINESS ──');
+  const rd = document.getElementById('bid-readiness');
+  const rl = document.getElementById('readiness-label');
+  lines.push(`Composite Readiness: ${rd?.textContent || '—'} (${rl?.textContent || '—'})`);
+
+  const blob = new Blob([lines.join('\n')], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'NPC_2026-26_BidStatus_' + new Date().toISOString().slice(0,10) + '.txt';
+  a.click();
+}
+
+// FIX O3: legal framework → spec navigation
+function navToSpec(pageId, specGroupId) {
+  const btn = document.querySelector(`.sb-btn[onclick*="${pageId}"]`);
+  nav(pageId, btn);
+  setTimeout(() => {
+    const g = document.getElementById(specGroupId);
+    if (g && !g.classList.contains('open')) toggleSpec(specGroupId);
+    g?.scrollIntoView({behavior:'smooth', block:'center'});
+  }, 200);
+}
+
+// FIX T4: vendor self-ratings (stored in state)
+function rateVendor(key, val) {
+  state.vendorRatings[key] = val;
+  document.querySelectorAll(`[data-vendor-key="${key}"] .vr-star`).forEach((star, i) => {
+    star.style.color = i < val ? 'var(--png-gold)' : 'var(--border-mid)';
+  });
+  debouncedSave();
+}
+
+// ── RESTORE STATE FROM LOCALSTORAGE ──
+function restoreState() {
+  // Checklists
+  document.querySelectorAll('.cl-item:not(.na)').forEach(item => {
+    const id = item.dataset.clid || item.querySelector('.cl-name')?.textContent?.slice(0,20);
+    if (id && state.checklist[id]?.done) {
+      item.classList.add('done');
+      const data = state.checklist[id];
+      if (data.ts) {
+        let tsEl = document.createElement('span');
+        tsEl.className = 'cl-ts';
+        tsEl.textContent = '✓ ' + new Date(data.ts).toLocaleString();
+        tsEl.style.cssText = 'font-size:9px;color:var(--green);display:block;margin-top:2px';
+        item.querySelector('.cl-desc')?.after(tsEl);
+      }
+    }
+  });
+  // Compliance dropdowns
+  document.querySelectorAll('.spec-comply').forEach(s => {
+    if (s.dataset.ref && state.compliance[s.dataset.ref]) s.value = state.compliance[s.dataset.ref];
+  });
+  // Score sliders
+  for (let i=1; i<=5; i++) {
+    const sl = document.getElementById('s'+i);
+    if (sl && state.scores['s'+i]) sl.value = state.scores['s'+i];
+  }
+  // Lots
+  for (let n=1; n<=4; n++) {
+    const cb = document.getElementById('cb'+n);
+    if (cb && state.lots[n]) {
+      cb.checked = true;
+      document.getElementById('lot'+n)?.classList.add('sel');
+    }
+  }
+  // Last saved label
+  const el = document.getElementById('last-saved');
+  if (el && state.lastSaved) el.textContent = 'Last saved ' + new Date(state.lastSaved).toLocaleTimeString();
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  restoreState();
+  updateProgress();
+  updateScores();
+  calcMatrix();
+  applyLotFilter();
+  tick();
+  setInterval(tick, 1000);
+});
+</script>
+</body>
+</html>
